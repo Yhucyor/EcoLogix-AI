@@ -221,7 +221,10 @@ def seed_all():
             total_w = 0.0
             total_amt = 0.0
             line_items = []
-            for p_id, u_price, u_weight in selected_prods:
+            for product in selected_prods:
+                p_id = product["id"]
+                u_price = product["unit_price"]
+                u_weight = product["weight_kg"]
                 qty = random.randint(6, 22)
                 total_w += qty * u_weight
                 total_amt += qty * u_price
