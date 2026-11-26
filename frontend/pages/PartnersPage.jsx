@@ -15,10 +15,26 @@ function PartnersView({ showToast }) {
   const load = () => apiFetch(`/api/partners?search=${encodeURIComponent(search)}`).then(setData).catch((e) => showToast(e.message, 'error'));
   useEffect(() => { load(); }, [search]);
 
-  const viewHist = async (c) => {
-    const res = await apiFetch(`/api/partners/customers/${c.id}/orders`);
-    setCustOrders({ customer: c, orders: res.orders || [] });
+  const viewHist = (customer) => {
+    setCustOrders({ customer, orders: null, recommendations: null });
   };
+
+  const historyCustomerId = custOrders?.customer.id;
+  useEffect(() => {
+    if (!historyCustomerId) return;
+    const request = new AbortController();
+    const updateHistory = (fields) => {
+      if (request.signal.aborted) return;
+      setCustOrders((current) => current?.customer.id === historyCustomerId ? { ...current, ...fields } : current);
+    };
+    apiFetch(`/api/partners/customers/${historyCustomerId}/orders`, { signal: request.signal })
+      .then(({ orders }) => updateHistory({ orders: orders || [] }))
+      .catch((error) => updateHistory({ historyError: error.message }));
+    apiFetch(`/api/recommendations/customer/${historyCustomerId}`, { signal: request.signal })
+      .then(({ recommendations }) => updateHistory({ recommendations }))
+      .catch((error) => updateHistory({ recommendationsError: error.message }));
+    return () => request.abort();
+  }, [historyCustomerId]);
 
   const addCust = async (e) => {
     e.preventDefault();
@@ -100,12 +116,28 @@ function PartnersView({ showToast }) {
       <ModalShell open={!!custOrders} title={`Lịch sử đơn hàng: ${custOrders?.customer?.name || ''}`} onClose={() => setCustOrders(null)} maxWidth="max-w-md">
         {custOrders && (
           <div className="space-y-2.5">
-            {custOrders.orders.length === 0 ? <EmptyState title="Chưa có đơn hàng" subtitle="" /> : custOrders.orders.map((o) => (
+            {custOrders.historyError ? <p role="alert">{custOrders.historyError}</p> :
+              custOrders.orders === null ? <p role="status">Đang tải lịch sử…</p> :
+              custOrders.orders.length === 0 ? <EmptyState title="Chưa có đơn hàng" subtitle="" /> : custOrders.orders.map((o) => (
               <div key={o.id} className="flex justify-between text-xs p-3 bg-sky-50/70 border border-sky-100 rounded-xl">
                 <span><strong>{o.order_code}</strong> ({o.status})</span>
                 <span className="font-mono font-bold text-brand-700">{fmtVnd(o.total_amount)}</span>
               </div>
             ))}
+            <section className="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3" aria-live="polite">
+              <h4 className="font-bold text-brand-700">Đề xuất mặt hàng cho kỳ đặt tiếp theo</h4>
+              {custOrders.recommendationsError ? <p className="text-red-700">{custOrders.recommendationsError}</p> :
+                custOrders.recommendations === null ? <p>Đang tải đề xuất…</p> :
+                custOrders.recommendations.length === 0 ? <p>Chưa có đề xuất.</p> :
+                <ul className="space-y-2">
+                  {custOrders.recommendations.map((item) => (
+                    <li key={item.product_id}>
+                      <strong>{item.sku} · {item.name}</strong>
+                      <p>{item.suggested_quantity} {item.unit} · {item.reason_vi}</p>
+                    </li>
+                  ))}
+                </ul>}
+            </section>
           </div>
         )}
       </ModalShell>

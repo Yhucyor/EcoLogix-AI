@@ -8,14 +8,65 @@ function OrdersView({ showToast, onRefreshHeader }) {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [detailModal, setDetailModal] = useState(null);
-  const [newOrder, setNewOrder] = useState({ order_code: '', customer_id: 1, warehouse_id: 1, product_id: 1, quantity: 10, time_window_start: '08:00', time_window_end: '11:30', shipping_fee: 180000 });
+  const [newOrder, setNewOrder] = useState({ order_code: '', customer_id: '', warehouse_id: '', product_id: '', quantity: 10, time_window_start: '08:00', time_window_end: '11:30', shipping_fee: 180000 });
+
+  const [customerRecommendations, setCustomerRecommendations] = useState(null);
+  const [crossSell, setCrossSell] = useState(null);
+  const { customer_id: customerId, product_id: productId } = newOrder;
+
+  useEffect(() => {
+    if (!customerId) return;
+    const request = new AbortController();
+    apiFetch(`/api/recommendations/customer/${customerId}`, { signal: request.signal })
+      .then(({ recommendations }) => setCustomerRecommendations({ customerId, items: recommendations }))
+      .catch((error) => {
+        if (error.name !== 'AbortError') setCustomerRecommendations({ customerId, error: error.message });
+      });
+    return () => request.abort();
+  }, [customerId]);
+
+  useEffect(() => {
+    if (!customerId || !productId) return;
+    const request = new AbortController();
+    apiFetch(`/api/recommendations/cross-sell?product_id=${productId}&customer_id=${customerId}`, { signal: request.signal })
+      .then(({ recommendations }) => setCrossSell({ customerId, productId, items: recommendations }))
+      .catch((error) => {
+        if (error.name !== 'AbortError') setCrossSell({ customerId, productId, error: error.message });
+      });
+    return () => request.abort();
+  }, [customerId, productId]);
+
+  const handleApplyRecommendation = (item) => {
+    setNewOrder((order) => ({
+      ...order,
+      product_id: item.product_id,
+      quantity: item.suggested_quantity,
+      warehouse_id: item.recommended_warehouse_id,
+    }));
+    apiFetch('/api/recommendations/feedback', {
+      method: 'POST',
+      body: JSON.stringify({
+        customer_id: customerId,
+        product_id: item.product_id,
+        suggested_quantity: item.suggested_quantity,
+        algorithm_type: item.algorithm_type,
+        confidence_score: item.confidence_score,
+      }),
+    }).catch((error) => showToast(error.message, 'error'));
+  };
 
   const load = async () => {
     try {
       const qs = new URLSearchParams({ status: statusFilter, province: provFilter, search });
       const d = await apiFetch(`/api/orders?${qs.toString()}`);
       setData(d);
-      if (!newOrder.order_code) setNewOrder((p) => ({ ...p, order_code: `ORD-2026-${String((d.stats?.total || 28) + 1).padStart(3, '0')}` }));
+      setNewOrder((order) => ({
+        ...order,
+        order_code: order.order_code || `ORD-2026-${String((d.stats?.total || 28) + 1).padStart(3, '0')}`,
+        customer_id: order.customer_id || d.customers[0]?.id || '',
+        warehouse_id: order.warehouse_id || d.warehouses[0]?.id || '',
+        product_id: order.product_id || d.products[0]?.id || '',
+      }));
     } catch (err) { showToast(err.message, 'error'); }
   };
 
@@ -110,18 +161,56 @@ function OrdersView({ showToast, onRefreshHeader }) {
         <form onSubmit={submitCreate} className="lg:col-span-4 eco-card-glow bg-white p-6 rounded-3xl border border-sky-100 shadow-sm space-y-3 text-xs h-fit">
           <h4 className="font-extrabold text-sm m-0">➕ Tạo Đơn Hàng Mới (Trừ Kho)</h4>
           <input value={newOrder.order_code} onChange={(e) => setNewOrder({ ...newOrder, order_code: e.target.value })} placeholder="Mã đơn *" className="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:border-brand-500" required />
-          <select value={newOrder.customer_id} onChange={(e) => setNewOrder({ ...newOrder, customer_id: Number(e.target.value) })} className="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-slate-50/70">
+          <select aria-label="Khách hàng" required value={newOrder.customer_id} onChange={(e) => setNewOrder({ ...newOrder, customer_id: Number(e.target.value) })} className="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-slate-50/70">
             {data.customers.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.district})</option>)}
           </select>
-          <select value={newOrder.warehouse_id} onChange={(e) => setNewOrder({ ...newOrder, warehouse_id: Number(e.target.value) })} className="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-slate-50/70">
+          {customerId && (
+            <section className="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3" aria-live="polite">
+              <h5 className="font-bold text-brand-700">AI Đề xuất Hàng hóa từ Lịch sử Đơn cũ</h5>
+              {customerRecommendations?.customerId !== customerId ? <p>Đang tải đề xuất…</p> :
+                customerRecommendations.error ? <p className="text-red-700">{customerRecommendations.error}</p> :
+                customerRecommendations.items.length === 0 ? <p>Chưa có đề xuất cho khách hàng này.</p> :
+                customerRecommendations.items.map((item) => (
+                  <div key={item.product_id} className="rounded-lg border border-emerald-200 bg-white p-2 space-y-1">
+                    <p className="font-semibold">{item.sku} · {item.name}</p>
+                    <p>Đề xuất {item.suggested_quantity} {item.unit}</p>
+                    <span className="inline-block rounded-full bg-sky-100 px-2 py-1 font-semibold text-sky-900">
+                      {item.reorder_due ? 'Sắp đến kỳ đặt lại' : `${item.confidence_score}% Match`}
+                    </span>
+                    <p className="text-slate-600">{item.reason_vi}</p>
+                    <button type="button" aria-label={`Áp dụng ${item.sku}`} onClick={() => handleApplyRecommendation(item)}
+                      disabled={!item.recommended_warehouse_id}
+                      className="min-h-9 rounded-lg bg-brand-600 px-3 font-semibold text-white disabled:opacity-50">
+                      {item.recommended_warehouse_id ? 'Áp dụng' : 'Kho không đủ tồn'}
+                    </button>
+                  </div>
+                ))}
+            </section>
+          )}
+          <select aria-label="Kho xuất" required value={newOrder.warehouse_id} onChange={(e) => setNewOrder({ ...newOrder, warehouse_id: Number(e.target.value) })} className="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-slate-50/70">
             {data.warehouses.map((w) => <option key={w.id} value={w.id}>Xuất từ: {w.name}</option>)}
           </select>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <select value={newOrder.product_id} onChange={(e) => setNewOrder({ ...newOrder, product_id: Number(e.target.value) })} className="sm:col-span-2 px-3 py-2.5 rounded-xl border border-sky-200 bg-slate-50/70">
+            <select aria-label="Sản phẩm" required value={newOrder.product_id} onChange={(e) => setNewOrder({ ...newOrder, product_id: Number(e.target.value) })} className="sm:col-span-2 px-3 py-2.5 rounded-xl border border-sky-200 bg-slate-50/70">
               {data.products.map((p) => <option key={p.id} value={p.id}>{p.sku} - {p.name}</option>)}
             </select>
-            <input type="number" min="1" value={newOrder.quantity} onChange={(e) => setNewOrder({ ...newOrder, quantity: Number(e.target.value) })} className="px-3 py-2.5 rounded-xl border border-sky-200 bg-slate-50/70" placeholder="SL" />
+            <input type="number" min="1" aria-label="Số lượng" required value={newOrder.quantity} onChange={(e) => setNewOrder({ ...newOrder, quantity: Number(e.target.value) })} className="px-3 py-2.5 rounded-xl border border-sky-200 bg-slate-50/70" placeholder="SL" />
           </div>
+          {crossSell?.customerId === customerId && crossSell.productId === productId && (
+            <div className="space-y-2" aria-live="polite">
+              {crossSell.error && <p className="text-red-700">{crossSell.error}</p>}
+              {!!crossSell.items?.length && <>
+                <p className="font-bold">Sản phẩm thường đặt kèm</p>
+                <ul className="flex flex-wrap gap-2">
+                  {crossSell.items.map((item) => (
+                    <li key={item.product_id} className="rounded-full bg-sky-100 px-2 py-1 text-sky-900">
+                      {item.sku} · {item.name} · {item.confidence_pct}%
+                    </li>
+                  ))}
+                </ul>
+              </>}
+            </div>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <div>
               <label className="text-[10px] font-bold text-slate-500 block mb-1">Nhận từ</label>
