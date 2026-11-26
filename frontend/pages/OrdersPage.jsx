@@ -1,7 +1,7 @@
 const { useState, useEffect, useRef, useMemo } = React;
 
 // ==================== 7. ORDERS VIEW (MODULE 07) ====================
-function OrdersView({ showToast, onRefreshHeader }) {
+function OrdersView({ user, showToast, onRefreshHeader }) {
   const [data, setData] = useState(null);
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [provFilter, setProvFilter] = useState('ALL');
@@ -13,14 +13,17 @@ function OrdersView({ showToast, onRefreshHeader }) {
   const [customerRecommendations, setCustomerRecommendations] = useState(null);
   const [crossSell, setCrossSell] = useState(null);
   const { customer_id: customerId, product_id: productId } = newOrder;
+  const canApply = ['Admin', 'Manager', 'Dispatcher'].includes(user?.role);
 
   useEffect(() => {
     if (!customerId) return;
     const request = new AbortController();
     apiFetch(`/api/recommendations/customer/${customerId}`, { signal: request.signal })
-      .then(({ recommendations }) => setCustomerRecommendations({ customerId, items: recommendations }))
+      .then(({ recommendations }) => {
+        if (!request.signal.aborted) setCustomerRecommendations({ customerId, items: recommendations || [] });
+      })
       .catch((error) => {
-        if (error.name !== 'AbortError') setCustomerRecommendations({ customerId, error: error.message });
+        if (!request.signal.aborted) setCustomerRecommendations({ customerId, error: error.message });
       });
     return () => request.abort();
   }, [customerId]);
@@ -29,9 +32,11 @@ function OrdersView({ showToast, onRefreshHeader }) {
     if (!customerId || !productId) return;
     const request = new AbortController();
     apiFetch(`/api/recommendations/cross-sell?product_id=${productId}&customer_id=${customerId}`, { signal: request.signal })
-      .then(({ recommendations }) => setCrossSell({ customerId, productId, items: recommendations }))
+      .then(({ recommendations }) => {
+        if (!request.signal.aborted) setCrossSell({ customerId, productId, items: recommendations || [] });
+      })
       .catch((error) => {
-        if (error.name !== 'AbortError') setCrossSell({ customerId, productId, error: error.message });
+        if (!request.signal.aborted) setCrossSell({ customerId, productId, error: error.message });
       });
     return () => request.abort();
   }, [customerId, productId]);
@@ -178,11 +183,11 @@ function OrdersView({ showToast, onRefreshHeader }) {
                       {item.reorder_due ? 'Sắp đến kỳ đặt lại' : `${item.confidence_score}% Match`}
                     </span>
                     <p className="text-slate-600">{item.reason_vi}</p>
-                    <button type="button" aria-label={`Áp dụng ${item.sku}`} onClick={() => handleApplyRecommendation(item)}
+                    {canApply && <button type="button" aria-label={`Áp dụng ${item.sku}`} onClick={() => handleApplyRecommendation(item)}
                       disabled={!item.recommended_warehouse_id}
                       className="min-h-9 rounded-lg bg-brand-600 px-3 font-semibold text-white disabled:opacity-50">
                       {item.recommended_warehouse_id ? 'Áp dụng' : 'Kho không đủ tồn'}
-                    </button>
+                    </button>}
                   </div>
                 ))}
             </section>

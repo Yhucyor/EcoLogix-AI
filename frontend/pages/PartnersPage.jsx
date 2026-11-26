@@ -31,7 +31,7 @@ function PartnersView({ showToast }) {
       .then(({ orders }) => updateHistory({ orders: orders || [] }))
       .catch((error) => updateHistory({ historyError: error.message }));
     apiFetch(`/api/recommendations/customer/${historyCustomerId}`, { signal: request.signal })
-      .then(({ recommendations }) => updateHistory({ recommendations }))
+      .then(({ recommendations }) => updateHistory({ recommendations: recommendations || [] }))
       .catch((error) => updateHistory({ recommendationsError: error.message }));
     return () => request.abort();
   }, [historyCustomerId]);
