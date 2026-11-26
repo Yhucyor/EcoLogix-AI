@@ -57,3 +57,9 @@ class RecommendationsApiTests(LiveApiTestCase):
         self.assertEqual(http_json(self.base_url, "POST", endpoint, payload | {"customer_id": self.other_customer})[0], 404)
         self.assertEqual(http_json(self.base_url, "POST", endpoint, payload | {"suggested_quantity": 0})[0], 422)
         self.assertEqual(http_json(self.base_url, "POST", endpoint, payload)[0], 201)
+
+    def test_order_rejects_cross_company_recommendation_inputs(self):
+        payload = dict(order_code="FOREIGN-CUSTOMER", customer_id=self.other_customer,
+                       warehouse_id=1, product_id=1, quantity=10)
+        status, _ = http_json(self.base_url, "POST", "/api/orders", payload)
+        self.assertEqual(status, 400)
