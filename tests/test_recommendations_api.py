@@ -63,3 +63,11 @@ class RecommendationsApiTests(LiveApiTestCase):
                        warehouse_id=1, product_id=1, quantity=10)
         status, _ = http_json(self.base_url, "POST", "/api/orders", payload)
         self.assertEqual(status, 400)
+
+    def test_ids_outside_database_range_are_rejected(self):
+        huge_id = 2**63
+        self.assertEqual(http_json(self.base_url, "GET", f"/api/recommendations/customer/{huge_id}")[0], 422)
+        self.assertEqual(http_json(
+            self.base_url, "GET",
+            f"/api/recommendations/cross-sell?product_id={huge_id}&customer_id={self.customer}",
+        )[0], 422)
