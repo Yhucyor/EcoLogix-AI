@@ -2,6 +2,7 @@
 EcoLogix AI - Unified FastAPI Application (`backend/main.py`)
 Phục vụ Frontend SPA (`frontend/`) và cung cấp đầy đủ REST API nối tới SQLite, LightGBM, CVRPTW, 6 Agents & Reports.
 """
+from importlib import import_module
 import os
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -50,6 +51,19 @@ for router in (
 ):
     app.include_router(router)
 
+for module_name in (
+    "backend.routers.recommendations",
+    "backend.routers.international",
+    "backend.routers.coloading",
+):
+    try:
+        module = import_module(module_name)
+    except ModuleNotFoundError as exc:
+        if exc.name != module_name:
+            raise
+        continue
+    app.include_router(module.router)
+
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FRONTEND_DIR = os.path.join(BASE_DIR, "frontend")
 FRONTEND_INDEX = os.path.join(FRONTEND_DIR, "index.html")
@@ -81,6 +95,8 @@ SPA_ROUTES = (
     "/forecasting",
     "/orders",
     "/routing",
+    "/international",
+    "/coloading",
     "/vehicles",
     "/partners",
     "/ai-assistant",

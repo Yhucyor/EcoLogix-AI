@@ -233,6 +233,7 @@
 
   <script>
     (async function loadEcoModules() {
+      const optionalModules = new Set(['/pages/InternationalPage.jsx', '/pages/ColoadingPage.jsx']);
       const modules = [
         '/components/common.jsx?v=5',
         '/components/EcoLeafletMap.jsx?v=7',
@@ -250,7 +251,8 @@
         '/pages/ReportsPage.jsx?v=5',
         '/pages/NotificationsPage.jsx?v=5',
         '/pages/SettingsPage.jsx?v=6',
-        '/pages/App.jsx?v=11',
+        ...optionalModules,
+        '/pages/App.jsx?v=12',
       ];
       if (!window.__ecoPointerGlowBound) {
         window.__ecoPointerGlowBound = true;
@@ -271,11 +273,13 @@
         const fetched = await Promise.all(
           modules.map(async (url) => {
             const res = await fetch(url);
+            if (res.status === 404 && optionalModules.has(url)) return null;
             if (!res.ok) throw new Error('HTTP ' + res.status + ' khi tải ' + url);
             return { url, code: await res.text() };
           })
         );
         for (const mod of fetched) {
+          if (!mod) continue;
           const compiled = Babel.transform(mod.code, {
             presets: [['react', { runtime: 'classic' }]],
             filename: mod.url,

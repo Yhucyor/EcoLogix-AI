@@ -10,6 +10,8 @@ const PAGE_PATHS = {
   forecasting: '/forecasting',
   orders: '/orders',
   routing: '/routing',
+  ...(typeof InternationalView !== 'undefined' && { international: '/international' }),
+  ...(typeof ColoadingView !== 'undefined' && { coloading: '/coloading' }),
   vehicles: '/vehicles',
   partners: '/partners',
   ai_assistant: '/ai-assistant',
@@ -255,6 +257,8 @@ function App() {
   ];
 
   const MAIN_MENU_ITEMS = [
+    ...(PAGE_PATHS.international ? [{ id: 'international', name: 'Vận chuyển quốc tế', icon: 'fa-solid fa-ship' }] : []),
+    ...(PAGE_PATHS.coloading ? [{ id: 'coloading', name: 'Ghép chuyến', icon: 'fa-solid fa-truck' }] : []),
     { id: 'orders', name: 'Đơn hàng & Giao nhận', icon: 'fa-solid fa-cube', hasArrow: true },
     { id: 'inventory', name: 'Quản lý Kho & SKU', icon: 'fa-solid fa-warehouse' },
     { id: 'ai_assistant', name: 'Trợ lý Multi-Agent AI', icon: 'fa-solid fa-robot', badge: 6 },
@@ -267,6 +271,8 @@ function App() {
   ];
 
   const PAGE_TITLES = {
+    international: 'Vận chuyển quốc tế',
+    coloading: 'Ghép chuyến',
     dashboard: 'Tổng quan',
     inventory: 'Quản lý kho & SKU',
     forecasting: 'Dự báo nhu cầu (LightGBM)',
@@ -542,6 +548,8 @@ function App() {
             {currentPage === 'inventory' && <InventoryView user={user} showToast={showToast} onRefreshHeader={refreshHeaderStats} />}
             {currentPage === 'forecasting' && <ForecastingView user={user} showToast={showToast} onRefreshHeader={refreshHeaderStats} />}
             {currentPage === 'orders' && <OrdersView user={user} showToast={showToast} onRefreshHeader={refreshHeaderStats} />}
+            {currentPage === 'international' && typeof InternationalView !== 'undefined' && <InternationalView user={user} showToast={showToast} />}
+            {currentPage === 'coloading' && typeof ColoadingView !== 'undefined' && <ColoadingView user={user} showToast={showToast} />}
             {currentPage === 'routing' && <RoutingView user={user} showToast={showToast} onRefreshHeader={refreshHeaderStats} />}
             {currentPage === 'vehicles' && <VehiclesView user={user} showToast={showToast} />}
             {currentPage === 'partners' && <PartnersView user={user} showToast={showToast} />}

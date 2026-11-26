@@ -2,6 +2,8 @@
 EcoLogix AI - Database Schema DDL & Lightweight Migration
 Khởi tạo đầy đủ 24 bảng nghiệp vụ liên kết chặt chẽ, thiết kế sẵn sàng mở rộng sang PostgreSQL.
 """
+from importlib import import_module
+
 from backend.database.connection import get_db, get_db_dialect
 
 SCHEMA_SQL = """
@@ -439,6 +441,18 @@ def init_database():
             cur.execute("UPDATE routes SET company_id = 1 WHERE company_id IS NULL;")
         except Exception:
             pass
+
+        for module_name in (
+            "backend.database.migrations_dev1",
+            "backend.database.migrations_dev2",
+        ):
+            try:
+                module = import_module(module_name)
+            except ModuleNotFoundError as exc:
+                if exc.name != module_name:
+                    raise
+                continue
+            module.run_migrations(conn, dialect)
     print(f"✅ Đã khởi tạo & đồng bộ schema 26 bảng dữ liệu cho EcoLogix AI ({dialect}).")
 
 
