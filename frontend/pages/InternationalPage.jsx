@@ -141,6 +141,10 @@ function InternationalView({ user, showToast }) {
   if (!data) return <p role="status">Đang tải vận đơn quốc tế…</p>;
 
   const { kpis } = data;
+  const activeCount = data.shipments.filter((shipment) => shipment.customs_status !== 'ARRIVED').length;
+  const seaRailSavings = data.shipments
+    .filter((shipment) => ['SEA_FCL', 'SEA_LCL', 'RAIL_CROSS_BORDER'].includes(shipment.transport_mode))
+    .reduce((total, shipment) => total + (Number(shipment.co2_saved_vs_air_kg) || 0), 0);
   const visibleShipments = data.shipments.filter((shipment) =>
     (!modeFilter || shipment.transport_mode === modeFilter) &&
     (!regionFilter || shipment.destination_region === regionFilter)
@@ -150,10 +154,10 @@ function InternationalView({ user, showToast }) {
     <div className="space-y-5 text-sm">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[
-          ['Vận đơn quốc tế', formatNumber(kpis.shipment_count)],
+          ['Vận đơn đang vận hành', formatNumber(activeCount)],
           ['Sản lượng quốc tế', `${formatNumber(kpis.cargo_weight_tons)} tấn · ${formatNumber(kpis.cargo_volume_cbm)} CBM`],
           ['Chi phí logistics', `${formatNumber(kpis.total_cost_usd)} USD · ${formatNumber(kpis.total_cost_vnd)} ₫`],
-          ['Giảm phát thải và CBAM tham chiếu', `${formatNumber(kpis.co2_saved_vs_air_kg)} kg CO₂ · ${formatNumber(kpis.cbam_carbon_tax_usd)} USD`],
+          ['CO₂ tiết kiệm (biển, sắt) và CBAM tham chiếu', `${formatNumber(seaRailSavings)} kg CO₂ · ${formatNumber(kpis.cbam_carbon_tax_usd)} USD`],
         ].map(([label, value]) => (
           <div key={label} className={cardClass}>
             <p className="font-semibold text-slate-600">{label}</p>
@@ -202,7 +206,7 @@ function InternationalView({ user, showToast }) {
             ))}
             <label>Mã HS
               <input name="hs_code" className={fieldClass} required maxLength={10} value={form.hs_code}
-                pattern="[0-9]{4}([.]?[0-9]{2}([.]?[0-9]{2})?)?" onChange={handleField} />
+                pattern="[0-9]{4}(\.[0-9]{2}(\.[0-9]{2})?|[0-9]{2}([0-9]{2})?)?" onChange={handleField} />
             </label>
             <label>Incoterms 2020
               <select name="incoterm" className={fieldClass} value={form.incoterm} onChange={handleField}>
