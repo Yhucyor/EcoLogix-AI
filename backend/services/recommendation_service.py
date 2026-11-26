@@ -54,7 +54,7 @@ def recommend_for_customer(company_id: int, customer: dict) -> list[dict]:
         result.append({
             **_product_fields(product_orders[0]),
             "order_count": count,
-            "suggested_quantity": int(mean(order["quantity"] for order in product_orders) + 0.5),
+            "suggested_quantity": int(mean(int(order["quantity"]) for order in product_orders) + 0.5),
             "avg_cycle_days": round(cycle, 2) if cycle is not None else None,
             "days_since_last_order": elapsed,
             "reorder_due": due,
@@ -83,7 +83,7 @@ def _regional_trend(company_id: int, customer: dict) -> list[dict]:
         if rows:
             return _add_warehouses(company_id, [{
                 **_product_fields(row),
-                "suggested_quantity": int(row["units"] / row["order_count"] + 0.5),
+                "suggested_quantity": int(int(row["units"]) / row["order_count"] + 0.5),
                 "algorithm_type": "REGIONAL_TREND",
                 "confidence_score": round(100 * row["units"] / rows[0]["units"], 2),
                 "reason_vi": f"Bán chạy tại {area}",
@@ -116,7 +116,7 @@ def recommend_cross_sell(company_id: int, customer: dict, product_id: int) -> li
         confidence = len(together) / len(source_orders)
         result.append({
             **_product_fields(together[0]),
-            "suggested_quantity": int(mean(row["quantity"] for row in together) + 0.5),
+            "suggested_quantity": int(mean(int(row["quantity"]) for row in together) + 0.5),
             "algorithm_type": "MARKET_BASKET",
             "confidence_score": round(confidence * 100, 2),
             "confidence_pct": round(confidence * 100, 2),
