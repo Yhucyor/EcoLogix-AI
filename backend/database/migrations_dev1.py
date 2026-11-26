@@ -60,6 +60,7 @@ def _migrate_international(conn, dialect, primary_key):
             co2_saved_vs_air_kg REAL DEFAULT 0,
             customs_status VARCHAR(32) DEFAULT 'DECLARATION_READY',
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE SET NULL,
             FOREIGN KEY (origin_hub_id) REFERENCES international_hubs(id),
             FOREIGN KEY (destination_hub_id) REFERENCES international_hubs(id)
         );

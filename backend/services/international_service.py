@@ -1,4 +1,5 @@
 """Reference quotes and company-scoped international shipments."""
+import math
 import os
 from uuid import uuid4
 
@@ -25,7 +26,7 @@ def get_overview(company_id: int) -> dict:
     ))
     metrics = ("cargo_weight_tons", "cargo_volume_cbm", "total_cost_usd", "total_cost_vnd",
                "co2_saved_vs_air_kg", "cbam_carbon_tax_usd")
-    return {"hubs": hubs, "shipments": shipments, "kpis": {
+    return {"hubs": hubs, "shipments": shipments, "is_reference_estimate": True, "kpis": {
         "shipment_count": len(shipments),
         **{metric: round(sum(row[metric] or 0 for row in shipments), 2) for metric in metrics},
     }}
@@ -38,7 +39,7 @@ def get_hubs(origin_id: int, destination_id: int) -> dict:
 
 
 def build_quote(origin: dict, destination: dict, mode: str, incoterm: str, hs_code: str,
-                weight: float, cargo_value: float) -> dict:
+                weight: float, cargo_value: float, *, exchange_rate: float = 25000) -> dict:
     speed, multiplier, emission_rate, cost_rate, fuel_surcharge = MODES[mode]
     # The routing helper already applies the sea multiplier of 1.35.
     great_circle = calculate_distance(origin["lat"], origin["lng"], destination["lat"], destination["lng"]) / 1.35
@@ -61,10 +62,19 @@ def build_quote(origin: dict, destination: dict, mode: str, incoterm: str, hs_co
         "customs_duty_usd": customs,
         "cbam_carbon_tax_usd": cbam,
         "total_cost_usd": total,
-        "total_cost_vnd": round(total * float(os.environ.get("ECOLOGIX_USD_TO_VND", "25000"))),
+        "total_cost_vnd": round(total * exchange_rate),
         "co2_emission_kg": round(emissions, 2),
         "co2_saved_vs_air_kg": round(max(0, air_emissions - emissions), 2),
     }
+
+
+def configured_exchange_rate() -> float:
+    raw_rate = os.environ.get("ECOLOGIX_USD_TO_VND", "25000")
+    try:
+        rate = float(raw_rate)
+    except ValueError:
+        return 25000
+    return rate if math.isfinite(rate) and 0 < rate <= 1_000_000 else 25000
 
 
 def order_exists(company_id: int, order_id: int) -> bool:
@@ -78,7 +88,7 @@ def create_shipment(company_id: int, request_fields: dict, quote: dict) -> dict:
         f"INSERT INTO international_shipments ({', '.join(values)}) VALUES ({placeholders})",
         tuple(values.values()),
     )
-    return {"id": shipment_id, "shipment_code": values["shipment_code"], "customs_status": CUSTOMS_STATUSES[0], **quote}
+    return {"id": shipment_id, "shipment_code": values["shipment_code"], "customs_status": CUSTOMS_STATUSES[0], "is_reference_estimate": True, **quote}
 
 
 def update_customs(company_id: int, shipment_id: int, status: str) -> bool:

@@ -85,6 +85,7 @@ def resolve_hubs(request: QuoteRequest) -> tuple[dict, dict]:
 def quote(request: QuoteRequest, origin: dict, destination: dict, mode: str) -> dict:
     return international.build_quote(
         origin, destination, mode, request.incoterm, request.hs_code, request.cargo_weight_tons, request.cargo_value_usd,
+        exchange_rate=international.configured_exchange_rate(),
     )
 
 
