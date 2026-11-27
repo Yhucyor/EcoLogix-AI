@@ -1,7 +1,7 @@
 const { useState, useEffect, useRef, useMemo } = React;
 
 // API Base URL
-const API_BASE_URL = import.meta.env.VITE_API_URL || '';
+const API_BASE_URL = window.ECOLOGIX_API_URL || '';
 
 // ==================== REUSABLE LEAFLET MAP (ĐA CHẾ ĐỘ HIỂN THỊ & BÁM ĐƯỜNG THỰC TẾ OSM/OSRM) ====================
 const MAP_THEMES = {
