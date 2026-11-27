@@ -1,10 +1,14 @@
 """
 EcoLogix AI - Multi-Agent AI Assistant & Proposal Decision Routes
 Cung cấp API Chat tương tác có State (LangGraph) và quy trình phê duyệt Human-in-the-Loop.
+Hỗ trợ Voice-to-Text (Whisper API).
 """
 from typing import Dict, Any, Optional
-from fastapi import APIRouter, Depends, HTTPException
+import os
+import tempfile
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from pydantic import BaseModel
+import google.generativeai as genai
 
 from backend.dependencies import get_current_user
 from backend.agents.schemas import ChatRequest, ProposalDecisionReq
@@ -14,6 +18,7 @@ from backend.services.ai_service import (
     process_agent_query,
 )
 from backend.services.proposal_service import decide_proposal, get_proposal_by_id
+from backend.config import GEMINI_API_KEY
 
 router = APIRouter(prefix="/api/ai", tags=["Multi-Agent AI"])
 
@@ -93,3 +98,55 @@ def api_decide_proposal(
         "result": res_data,
         "proposal": get_proposal_by_id(proposal_id, company_id=company_id),
     }
+
+
+@router.post("/transcribe")
+async def api_transcribe_audio(
+    audio: UploadFile = File(...),
+    current_user: Dict[str, Any] = Depends(get_current_user),
+):
+    """
+    Voice-to-Text endpoint using Gemini AI
+    Accepts audio file (webm, mp4, ogg) and returns transcribed text
+    """
+    if not GEMINI_API_KEY:
+        raise HTTPException(status_code=500, detail="GEMINI_API_KEY chưa được cấu hình.")
+    
+    # Kiểm tra file type
+    allowed_types = ["audio/webm", "audio/mp4", "audio/ogg", "audio/mpeg", "audio/wav"]
+    if audio.content_type and not any(audio.content_type.startswith(t) for t in allowed_types):
+        raise HTTPException(status_code=400, detail=f"Định dạng audio không được hỗ trợ: {audio.content_type}")
+    
+    try:
+        # Lưu file tạm thời
+        with tempfile.NamedTemporaryFile(delete=False, suffix=os.path.splitext(audio.filename or "audio.webm")[1]) as temp_file:
+            content = await audio.read()
+            temp_file.write(content)
+            temp_path = temp_file.name
+        
+        try:
+            # Sử dụng Gemini để transcribe
+            genai.configure(api_key=GEMINI_API_KEY)
+            
+            # Upload file to Gemini
+            uploaded_file = genai.upload_file(temp_path)
+            
+            # Tạo model và yêu cầu transcribe
+            model = genai.GenerativeModel("gemini-1.5-flash")
+            prompt = "Please transcribe this audio to text. Return ONLY the transcribed text in Vietnamese, without any additional explanation or formatting."
+            
+            response = model.generate_content([prompt, uploaded_file])
+            text = response.text.strip()
+            
+            # Xóa file sau khi upload
+            genai.delete_file(uploaded_file.name)
+            
+            return {"text": text, "ok": True}
+            
+        finally:
+            # Xóa file tạm
+            if os.path.exists(temp_path):
+                os.unlink(temp_path)
+    
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Lỗi khi chuyển đổi giọng nói: {str(e)}")

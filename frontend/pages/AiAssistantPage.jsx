@@ -9,6 +9,7 @@ function AiAssistantView({ user, preloadedPrompt, clearPreloaded, onNavigate, sh
   const [activeProposal, setActiveProposal] = useState(null);
   const [deciding, setDeciding] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [voiceError, setVoiceError] = useState(null);
 
   // Hàm loại bỏ markdown formatting để hiển thị text thuần túy
   const stripMarkdown = (text) => {
@@ -23,6 +24,18 @@ function AiAssistantView({ user, preloadedPrompt, clearPreloaded, onNavigate, sh
       .replace(/^\d+\.\s+/gm, '')         // 1. list -> list
       .trim();
   };
+
+  // Voice recorder hook
+  const voice = window.useVoiceRecorder({
+    onTranscript: (text) => {
+      setVoiceError(null);
+      setInput((current) => (current.trim() ? `${current.trimEnd()} ${text}` : text));
+    },
+    onError: (errorMsg) => {
+      setVoiceError(errorMsg);
+      showToast(errorMsg, 'error');
+    },
+  });
 
   const loadHistory = () => {
     apiFetch(`/api/ai/messages?user_id=${user?.id || 1}`).then((d) => setMessages(d.messages || [])).catch(() => {});
@@ -242,13 +255,38 @@ function AiAssistantView({ user, preloadedPrompt, clearPreloaded, onNavigate, sh
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
-              placeholder="Hỏi về SKU, kho hàng hoặc lộ trình (VD: Kiểm tra tồn SKU-003 / Dự báo 14 ngày cho SKU đó)..."
-              className="flex-1 text-xs px-4 py-3 rounded-full border border-sky-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:border-brand-500"
+              onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && sendMessage()}
+              placeholder={voice.state === 'recording' ? 'Đang ghi âm... bấm 🎤 để dừng' : voice.state === 'transcribing' ? 'Đang chuyển giọng nói thành chữ...' : 'Hỏi về SKU, kho hàng hoặc lộ trình (VD: Kiểm tra tồn SKU-003 / Dự báo 14 ngày cho SKU đó)...'}
+              disabled={loading || voice.state === 'transcribing'}
+              className="flex-1 text-xs px-4 py-3 rounded-full border border-sky-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:border-brand-500 disabled:opacity-60"
             />
+            {voice.supported && (
+              <button
+                onClick={() => {
+                  setVoiceError(null);
+                  if (voice.state === 'recording') voice.stop();
+                  else voice.start();
+                }}
+                disabled={loading || voice.state === 'transcribing'}
+                title={voice.state === 'recording' ? 'Dừng ghi âm' : 'Nhấn để nói'}
+                className={`px-5 py-3 rounded-full font-bold text-xs shadow-sm transition disabled:opacity-50 ${
+                  voice.state === 'recording'
+                    ? 'bg-red-500 hover:bg-red-600 text-white animate-pulse'
+                    : 'bg-sky-100 hover:bg-sky-200 text-sky-700 border border-sky-300'
+                }`}
+              >
+                {voice.state === 'transcribing' ? (
+                  <>⏳ Đang xử lý...</>
+                ) : voice.state === 'recording' ? (
+                  <>🛑 Dừng</>
+                ) : (
+                  <>🎤 Nói</>
+                )}
+              </button>
+            )}
             <button
               onClick={() => sendMessage()}
-              disabled={loading}
+              disabled={loading || voice.state === 'transcribing'}
               className="bg-gradient-to-r from-brand-600 to-emerald-500 hover:shadow-lg text-white px-6 rounded-full font-bold text-xs shadow-sm transition disabled:opacity-50"
             >
               Gửi

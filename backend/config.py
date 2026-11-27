@@ -50,6 +50,9 @@ SMTP_USER = os.environ.get("SMTP_USER", "")
 SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "")
 SMTP_FROM = os.environ.get("SMTP_FROM", "")
 
+# Google Gemini API Key for Voice-to-Text transcription
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+
 # ==============================================================================
 # 1. CÁC BIẾN SỐ KINH TẾ & THAM SỐ VẬN HÀNH (LIVE-CODE 15 PHÚT)
 # ==============================================================================
