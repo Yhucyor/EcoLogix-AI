@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  # Backend API
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ecologix-backend
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - TI_DB_ENABLED=false
+      - ECOLOGIX_CORS_ORIGINS=*
+      - ECOLOGIX_SECRET_KEY=dev-secret-key-change-in-production
+    volumes:
+      - ./backend:/app/backend
+      - ./run.py:/app/run.py
+    command: python run.py
+    restart: unless-stopped
+    networks:
+      - ecologix-network
+
+  # Optional: TiDB local (if not using TiDB Cloud)
+  # tidb:
+  #   image: pingcap/tidb:latest
+  #   container_name: ecologix-tidb
+  #   ports:
+  #     - "4000:4000"
+  #   networks:
+  #     - ecologix-network
+
+networks:
+  ecologix-network:
+    driver: bridge
+
+volumes:
+  backend-data:

@@ -1,0 +1,42 @@
+name: API Health Check
+
+on:
+  schedule:
+    # Run every 6 hours
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+jobs:
+  check-health:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Check Backend API
+      run: |
+        response=$(curl -s -o /dev/null -w "%{http_code}" https://lively-celebration-production-4095ca78.up.railway.app/api/health)
+        if [ $response -eq 200 ]; then
+          echo "✅ Backend API is healthy"
+        else
+          echo "❌ Backend API returned $response"
+          exit 1
+        fi
+    
+    - name: Check Frontend
+      run: |
+        response=$(curl -s -o /dev/null -w "%{http_code}" https://ecologix-ai-webapp.vercel.app)
+        if [ $response -eq 200 ]; then
+          echo "✅ Frontend is healthy"
+        else
+          echo "❌ Frontend returned $response"
+          exit 1
+        fi
+    
+    - name: Check API Docs
+      run: |
+        response=$(curl -s -o /dev/null -w "%{http_code}" https://lively-celebration-production-4095ca78.up.railway.app/docs)
+        if [ $response -eq 200 ]; then
+          echo "✅ API Docs are accessible"
+        else
+          echo "❌ API Docs returned $response"
+          exit 1
+        fi
