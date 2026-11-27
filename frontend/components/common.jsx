@@ -37,6 +37,8 @@ function clearAuthSession() {
 }
 
 // ==================== API HELPER ====================
+const API_BASE_URL = import.meta.env.VITE_API_URL || '';
+
 async function apiFetch(url, options = {}) {
   const token = getAuthToken();
   const headers = {
@@ -44,7 +46,8 @@ async function apiFetch(url, options = {}) {
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(options.headers || {}),
   };
-  const res = await fetch(url, { ...options, headers });
+  const fullUrl = url.startsWith('http') ? url : `${API_BASE_URL}${url}`;
+  const res = await fetch(fullUrl, { ...options, headers });
   const data = await res.json().catch(() => ({}));
   if (res.status === 401 && !url.startsWith('/api/auth/login')) {
     window.dispatchEvent(new CustomEvent('ecologix:unauthorized'));
