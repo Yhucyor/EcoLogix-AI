@@ -10,6 +10,20 @@ function AiAssistantView({ user, preloadedPrompt, clearPreloaded, onNavigate, sh
   const [deciding, setDeciding] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
 
+  // Hàm loại bỏ markdown formatting để hiển thị text thuần túy
+  const stripMarkdown = (text) => {
+    if (!text) return '';
+    return text
+      .replace(/\*\*([^*]+)\*\*/g, '$1')  // **bold** -> bold
+      .replace(/\*([^*]+)\*/g, '$1')      // *italic* -> italic
+      .replace(/^#{1,6}\s+/gm, '')        // ## heading -> heading
+      .replace(/`([^`]+)`/g, '$1')        // `code` -> code
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')  // [link](url) -> link
+      .replace(/^[-*+]\s+/gm, '• ')       // - list -> • list
+      .replace(/^\d+\.\s+/gm, '')         // 1. list -> list
+      .trim();
+  };
+
   const loadHistory = () => {
     apiFetch(`/api/ai/messages?user_id=${user?.id || 1}`).then((d) => setMessages(d.messages || [])).catch(() => {});
   };
@@ -120,7 +134,7 @@ function AiAssistantView({ user, preloadedPrompt, clearPreloaded, onNavigate, sh
                       : 'bg-sky-50/60 text-text-main rounded-bl-none border border-sky-100'
                   }`}
                 >
-                  {m.content}
+                  {stripMarkdown(m.content)}
                 </div>
                 {m.trace && m.trace.length > 0 && (
                   <details className="mt-1.5 max-w-[92%] sm:max-w-[82%] bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-[11px] text-slate-600">
