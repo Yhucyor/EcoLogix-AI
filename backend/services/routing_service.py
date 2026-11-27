@@ -20,6 +20,7 @@ import numpy as np
 
 from backend import config
 from backend.database.connection import execute_insert, execute_query, execute_update, rows_to_dicts
+from backend.dependencies import DEFAULT_DEMO_USER
 from backend.utils.helpers import create_notification, log_activity, windows_overlap
 
 ALGORITHM_LABELS = {
@@ -723,6 +724,36 @@ def get_saved_routes(company_id: Optional[int] = None, limit: int = 15) -> list:
     return rows_to_dicts(execute_query(query, (company_id, company_id, company_id, limit)))
 
 
+def get_coload_matched_stops(company_id: Optional[int]) -> list:
+    """Return confirmed pickup and dropoff points for the carrier's routing view."""
+    # The routing router passes the same company ID for the public demo and its
+    # signed-in users. Keep private stop details out of that shared response.
+    if company_id is None or company_id == DEFAULT_DEMO_USER["company_id"]:
+        return []
+
+    matches = rows_to_dicts(execute_query("""
+        SELECT m.id AS match_id, m.match_code, m.listing_id,
+               m.host_revenue_vnd AS host_extra_revenue_vnd, m.co2_saved_kg,
+               l.plate_number, l.departure_window,
+               r.shipper_company_name, r.cargo_description, r.weight_kg, r.time_window,
+               r.pickup_name, r.pickup_lat, r.pickup_lng,
+               r.dropoff_name, r.dropoff_lat, r.dropoff_lng
+        FROM coload_matches m
+        JOIN coload_listings l ON l.id = m.listing_id
+        JOIN coload_requests r ON r.id = m.request_id
+        WHERE l.company_id = ? AND m.status = 'CONFIRMED'
+        ORDER BY m.id DESC;
+    """, (company_id,)))
+
+    stops = []
+    for match in matches:
+        pickup = {field: match.pop(f"pickup_{field}") for field in ("name", "lat", "lng")}
+        dropoff = {field: match.pop(f"dropoff_{field}") for field in ("name", "lat", "lng")}
+        stops.append({**match, **pickup, "stop_type": "PICKUP"})
+        stops.append({**match, **dropoff, "stop_type": "DROPOFF"})
+    return stops
+
+
 def load_100_delivery_points() -> list:
     data_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "delivery_points_100.json")
     with open(data_path, "r", encoding="utf-8") as f:
@@ -1062,9 +1093,13 @@ def optimize_routes_for_orders(
                 "address": wh_rows[0].get("address") or cfg.DEPOT_LOCATION.get("address", ""),
             }
     vehicles = get_vehicles(company_id=comp_scope)
+    coload_matched_stops = get_coload_matched_stops(company_id)
 
     if multi_vehicle:
-        return _optimize_multi_vehicle_orders(cfg, orders, vehicles, depot, enforce_time_window, save_to_db, user_id)
+        return {
+            **_optimize_multi_vehicle_orders(cfg, orders, vehicles, depot, enforce_time_window, save_to_db, user_id),
+            "coload_matched_stops": coload_matched_stops,
+        }
 
     selected_vehicle = next((v for v in vehicles if v["id"] == vehicle_id), vehicles[0] if vehicles else None)
     is_electric = bool(selected_vehicle and selected_vehicle["fuel_type"] == "Electric")
@@ -1235,6 +1270,7 @@ def optimize_routes_for_orders(
         "vehicle": selected_vehicle,
         "depot": depot,
         "ordered_stops": schedule,
+        "coload_matched_stops": coload_matched_stops,
         "geometry": road_geo["points"],
         "road_snapped": road_geo["snapped"],
         "distance_source": "osrm" if road_geo.get("snapped") else "estimated",
