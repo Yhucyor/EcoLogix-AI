@@ -1,8 +1,6 @@
 [phases.setup]
-nixPkgs = ["gcc", "gfortran", "libgomp"]
-
-[phases.install]
-cmds = ["pip install -r backend/requirements.txt"]
+nixPkgs = ["gcc", "gfortran"]
+aptPkgs = ["libgomp1"]
 
 [start]
 cmd = "python run.py"
