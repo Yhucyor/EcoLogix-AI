@@ -9,6 +9,10 @@
 ![LightGBM](https://img.shields.io/badge/LightGBM-Forecasting-yellow)
 ![Docker](https://img.shields.io/badge/Docker-Ready-2496ED)
 
+**🚀 Live Demo:**  
+- **Frontend:** [![Vercel](https://img.shields.io/badge/Vercel-Deployed-black?logo=vercel)](https://ecologix-ai-webapp.vercel.app)
+- **Backend API:** [![Railway](https://img.shields.io/badge/Railway-Deployed-purple?logo=railway)](https://lively-celebration-production-4095ca78.up.railway.app/docs)
+
 **AI in Economics 2026 Competition**  
 Dự án Nền tảng Logistics Bền vững Hỗ trợ Doanh nghiệp Vừa & Nhỏ (SMEs)
 
