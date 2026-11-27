@@ -1,5 +1,8 @@
 const { useState, useEffect, useRef, useMemo } = React;
 
+// API Base URL
+const API_BASE_URL = import.meta.env.VITE_API_URL || '';
+
 // ==================== REUSABLE LEAFLET MAP (ĐA CHẾ ĐỘ HIỂN THỊ & BÁM ĐƯỜNG THỰC TẾ OSM/OSRM) ====================
 const MAP_THEMES = {
   osm: {
@@ -188,7 +191,7 @@ function EcoLeafletMap({
             ...stops.map((s) => ({ lat: Number(s.lat), lng: Number(s.lng) })),
             { lat: Number(depot.lat), lng: Number(depot.lng) },
           ];
-          const resp = await fetch('/api/routing/road-geometry', {
+          const resp = await fetch(`${API_BASE_URL}/api/routing/road-geometry`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ coordinates: coords }),
