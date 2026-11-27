@@ -148,6 +148,65 @@ def api_settings_ai(req: AiSettingsReq, user: Dict[str, Any] = Depends(require_r
     return {"ok": True, "message": "Đã cập nhật cấu hình AI!"}
 
 
+@router.put("/api/settings/live-code")
+def api_settings_live_code(req: LiveCodeReq, user: Dict[str, Any] = Depends(require_roles("Admin", "Manager"))):
+    """Live-Code 15 phút: cập nhật trực tiếp config.py để demo trước Ban Giám Khảo."""
+    company_id = user.get("company_id") or 1
+    
+    # Validate input
+    if req.fuel_price < 10000 or req.fuel_price > 50000:
+        raise HTTPException(status_code=400, detail="Giá xăng phải trong khoảng 10,000 - 50,000 VNĐ/lít")
+    if req.carbon_tax < 0 or req.carbon_tax > 5000:
+        raise HTTPException(status_code=400, detail="Thuế carbon phải trong khoảng 0 - 5,000 VNĐ/kg CO2")
+    if req.max_load_kg < 500 or req.max_load_kg > 5000:
+        raise HTTPException(status_code=400, detail="Tải trọng phải trong khoảng 500 - 5,000 kg")
+    
+    # Ghi vào config.py
+    import os
+    config_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "config.py")
+    try:
+        with open(config_path, "r", encoding="utf-8") as f:
+            lines = f.readlines()
+        
+        with open(config_path, "w", encoding="utf-8") as f:
+            for line in lines:
+                if line.strip().startswith("FUEL_PRICE_PER_LITER ="):
+                    f.write(f"FUEL_PRICE_PER_LITER = {req.fuel_price}\n")
+                elif line.strip().startswith("CARBON_TAX_RATE ="):
+                    f.write(f"CARBON_TAX_RATE = {req.carbon_tax}\n")
+                elif line.strip().startswith("MAX_VEHICLE_LOAD_KG ="):
+                    f.write(f"MAX_VEHICLE_LOAD_KG = {req.max_load_kg}\n")
+                elif line.strip().startswith("RESTRICTED_TIME_WINDOW ="):
+                    f.write(f'RESTRICTED_TIME_WINDOW = ["{req.restricted_start}", "{req.restricted_end}"]\n')
+                else:
+                    f.write(line)
+        
+        # Reload config module
+        importlib.reload(config)
+        
+        # Log activity
+        log_activity(
+            user["id"], 
+            "LIVE_CODE_UPDATE", 
+            "config", 
+            company_id, 
+            f"Fuel: {req.fuel_price} VNĐ, Carbon Tax: {req.carbon_tax} VNĐ, Max Load: {req.max_load_kg} kg, Restricted: {req.restricted_start}-{req.restricted_end}"
+        )
+        
+        return {
+            "ok": True, 
+            "message": "✅ Đã cập nhật Live-Code thành công! Hệ thống sẽ áp dụng ngay lập tức.",
+            "new_config": {
+                "fuel_price": req.fuel_price,
+                "carbon_tax": req.carbon_tax,
+                "max_load_kg": req.max_load_kg,
+                "restricted_time_window": [req.restricted_start, req.restricted_end]
+            }
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Lỗi khi cập nhật Live-Code: {str(e)}")
+
+
 @router.post("/api/settings/live-code")
 def api_settings_live_code(req: LiveCodeReq, user: Dict[str, Any] = Depends(require_roles("Admin", "Manager"))):
     snap = config.save_live_config(

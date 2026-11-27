@@ -55,16 +55,16 @@ SMTP_FROM = os.environ.get("SMTP_FROM", "")
 # ==============================================================================
 
 # Giá xăng/dầu cơ sở (VNĐ / Lít) - Mặc định Diesel / RON 95
-FUEL_PRICE_PER_LITER = 23500
+FUEL_PRICE_PER_LITER = 28000
 
 # Thuế phát thải Carbon (VNĐ / kg CO2) theo định hướng Net-Zero ESG Việt Nam
-CARBON_TAX_RATE = 500
+CARBON_TAX_RATE = 800
 
 # Tải trọng tối đa mỗi xe tải nhẹ đô thị tiêu chuẩn (kg)
-MAX_VEHICLE_LOAD_KG = 1500
+MAX_VEHICLE_LOAD_KG = 2000
 
 # Khung giờ cấm xe tải lưu thông vào khu vực nội đô TP.HCM (Quận 1, 3, 5, 10...)
-RESTRICTED_TIME_WINDOW = ["16:00", "18:00"]
+RESTRICTED_TIME_WINDOW = ["15:00", "19:00"]
 
 # ==============================================================================
 # 2. HỆ SỐ KỸ THUẬT VẬN TẢI & PHÁT THẢI ESG

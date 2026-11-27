@@ -4,6 +4,7 @@ const { useState, useEffect, useRef, useMemo } = React;
 const API_BASE_URL = window.ECOLOGIX_API_URL || '';
 
 // ==================== REUSABLE LEAFLET MAP (ĐA CHẾ ĐỘ HIỂN THỊ & BÁM ĐƯỜNG THỰC TẾ OSM/OSRM) ====================
+// TẤT CẢ CÁC TILE LAYER NÀY ĐỀU MIỄN PHÍ, KHÔNG CẦN API KEY
 const MAP_THEMES = {
   osm: {
     label: '🗺️ Chuẩn OSM',
@@ -26,21 +27,25 @@ const MAP_THEMES = {
   },
   satellite: {
     label: '🛰️ Vệ tinh',
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{x}/{y}',
-    attribution: 'Tiles &copy; Esri World Imagery',
+    // ESRI World Imagery - FREE, NO API KEY REQUIRED
+    // Rate limit: Reasonable use for development & demo
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community',
     maxZoom: 18,
   },
   toner: {
-    label: '🖤 Stamen / Tương phản',
+    label: '🖤 Tương phản',
+    // CARTO Light All - FREE, NO API KEY
     url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-    attribution: '&copy; OpenStreetMap &copy; CARTO (Stamen Toner style)',
+    attribution: '&copy; OpenStreetMap &copy; CARTO',
     maxZoom: 19,
     containerClass: 'eco-map-toner',
   },
   terrain: {
     label: '⛰️ Địa hình',
-    url: 'https://tile.opentopomap.org/{z}/{x}/{y}.png',
-    attribution: '&copy; OpenTopoMap (CC-BY-SA)',
+    // OpenTopoMap - FREE, NO API KEY, Open Data
+    url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+    attribution: 'Map data: &copy; <a href="https://openstreetmap.org">OpenStreetMap</a> contributors, <a href="http://viewfinderpanoramas.org">SRTM</a> | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>)',
     maxZoom: 17,
   },
   light: {
