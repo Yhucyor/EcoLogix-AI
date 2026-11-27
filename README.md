@@ -131,164 +131,206 @@ Các doanh nghiệp vừa và nhỏ (SMEs) trong ngành logistics đang đối m
 
 ## 🖼️ 4. Trực Quan Hóa Giao Diện & Demo
 
-### 4.1. Dashboard Tổng Quan & KPIs
+### 4.1. 🏠 Trang Chủ & Landing Page
 
-**Mô tả:** Trang chủ hiển thị các chỉ số kinh doanh quan trọng theo thời gian thực:
-- Doanh thu tháng, tăng trưởng so với tháng trước
-- Tổng đơn hàng: Pending, In Transit, Delivered, Cancelled
-- Top 5 sản phẩm bán chạy với biểu đồ cột
-- Hiệu suất giao hàng theo tháng (line chart)
-- Phân tích lợi nhuận theo khu vực (pie chart)
+Giao diện trang chủ hiện đại với thiết kế UX/UI chuyên nghiệp, giới thiệu các tính năng cốt lõi của hệ thống EcoLogix-AI:
 
-**📸 Chụp ảnh:**
-- Screenshot toàn màn hình dashboard (URL: `/dashboard`)
-- Nên có dữ liệu tháng hiện tại với số liệu đẹp (doanh thu > 500M, đơn hàng > 100)
+![Landing Page](./docs/images/index.png)
+*Hình 4.1: Trang chủ giới thiệu hệ thống với Hero Section và tổng quan tính năng*
 
-![Dashboard Overview](./docs/images/dashboard-overview.png)
-*Hình 4.1: Dashboard tổng quan với KPIs và biểu đồ phân tích*
+![Overview Features](./docs/images/overview.png)
+*Hình 4.2: Tổng quan các module nghiệp vụ: Inventory, Routing, Forecasting, Analytics*
 
----
+![Core Features](./docs/images/feature.png)
+*Hình 4.3: Giới thiệu chi tiết 6 tính năng chính với icons và mô tả*
 
-### 4.2. Trợ Lý AI Multi-Agent Stateful
-
-**Mô tả:** Chatbot AI thông minh có khả năng:
-- Hiểu ngữ cảnh đa lượt hội thoại (stateful)
-- Trích xuất thông tin từ câu hỏi tự nhiên (SKU, số ngày, địa điểm)
-- Điều phối 6 agent chuyên biệt làm việc song song
-- Hiển thị trace log chi tiết từng bước xử lý
-- Đề xuất giải pháp tối ưu kèm phân tích chi phí và carbon
-
-**Ví dụ Conversation:**
-```
-User: "Dự báo nhu cầu SKU-002 trong 14 ngày tới cho khu vực Bình Dương"
-
-AI: 
-✅ [Intent Parser] Phát hiện: sản phẩm SKU-002, horizon 14 ngày, địa điểm Bình Dương
-✅ [Demand Agent] Dự báo: Nhu cầu trung bình 125 đơn vị/ngày, tổng 1,750 đơn vị
-✅ [Inventory Agent] Tồn kho hiện tại: 450 đơn vị tại WH-002
-✅ [Route Agent] Tìm thấy 3 tuyến đường tối ưu
-✅ [Finance Agent] Chi phí dự kiến: 23.5M VNĐ
-✅ [ESG Agent] Khí thải ước tính: 85 kg CO2 (giảm 28% nếu dùng xe điện)
-
-📋 Đề xuất:
-- Nhập thêm 1,300 đơn vị SKU-002 trước ngày 2026-01-15
-- Sử dụng xe EV-002 (Fuso eCanter) cho tuyến Bình Dương
-- Tiết kiệm: 3.2M VNĐ nhiên liệu, 24 kg CO2
-```
-
-**📸 Chụp ảnh:**
-- Screenshot hội thoại với AI, hiển thị trace log đầy đủ
-- Nên chọn case phức tạp có nhiều bước xử lý
-- Chụp cả phần đề xuất cuối cùng (proposal card)
-
-![AI Multi-Agent Chat](./docs/images/ai-chat-multiagent.png)
-*Hình 4.2: Trợ lý AI đa tác nhân với trace log chi tiết từng bước xử lý*
+![Problem Statement](./docs/images/question.png)
+*Hình 4.4: Phân tích bài toán và giải pháp cho SMEs logistics*
 
 ---
 
-### 4.3. Quản Lý Kho & Dự Báo Nhu Cầu
+### 4.2. 🔐 Xác Thực & Onboarding
 
-**Mô tả:** Module quản lý tồn kho thông minh:
-- Danh sách kho với bản đồ Leaflet tương tác
-- Tạo kho mới bằng cách click trên bản đồ hoặc nhập địa chỉ
-- Danh sách SKU với mức tồn kho, giá trị, trạng thái (In Stock, Low Stock, Out of Stock)
-- Biểu đồ dự báo nhu cầu 14-30 ngày với confidence interval
-- Cảnh báo tự động khi tồn kho dưới reorder point
-- Đề xuất nhập hàng dựa trên dự báo
+Hệ thống đăng nhập an toàn với phân quyền đa cấp và quy trình onboarding thân thiện:
 
-**📸 Chụp ảnh:**
-- Screenshot trang inventory với bản đồ hiển thị nhiều kho (URL: `/inventory`)
-- Screenshot chi tiết 1 SKU với biểu đồ dự báo (modal hoặc trang detail)
-- Screenshot form tạo kho mới với bản đồ Leaflet
+![Login Page](./docs/images/login.png)
+*Hình 4.5: Giao diện đăng nhập với xác thực JWT và phân quyền RBAC*
 
-![Warehouse Management](./docs/images/warehouse-map.png)
-*Hình 4.3: Quản lý kho với bản đồ tương tác Leaflet*
+![Setup Step 1](./docs/images/setup1.png)
+*Hình 4.6: Onboarding bước 1 - Thông tin công ty và cài đặt ban đầu*
 
-![Demand Forecasting](./docs/images/demand-forecast-chart.png)
-*Hình 4.4: Biểu đồ dự báo nhu cầu với safety stock và reorder point*
+![Setup Step 2](./docs/images/setup2.png)
+*Hình 4.7: Onboarding bước 2 - Cấu hình kho, sản phẩm và phương tiện*
+
+![Setup Step 3](./docs/images/setup3.png)
+*Hình 4.8: Onboarding bước 3 - Hoàn tất và bắt đầu sử dụng hệ thống*
 
 ---
 
-### 4.4. Tối Ưu Tuyến Đường & Phương Tiện
+### 4.3. 📊 Dashboard Tổng Quan & KPIs
 
-**Mô tả:** Công cụ tối ưu hóa logistics:
-- Danh sách phương tiện với thông tin loại xe (xăng/dầu/điện), tải trọng, trạng thái
-- Visualize tuyến đường tối ưu trên bản đồ với markers và polylines
-- So sánh nhiều phương án routing (shortest, fastest, greenest)
-- Hiển thị chi tiết: Tổng km, thời gian, chi phí nhiên liệu, CO2
-- Xuất lịch trình giao hàng (delivery schedule)
+Dashboard hiển thị các chỉ số kinh doanh quan trọng theo thời gian thực với biểu đồ trực quan:
 
-**📸 Chụp ảnh:**
-- Screenshot danh sách phương tiện (URL: `/vehicles`)
-- Screenshot trang routing với bản đồ hiển thị tuyến đường tối ưu (URL: `/routing`)
-- Screenshot bảng so sánh các phương án routing (table với 3-4 routes)
+![Dashboard Overview](./docs/images/dashboard_overview.png)
+*Hình 4.9: Dashboard tổng quan với KPIs: Doanh thu, Đơn hàng, Tồn kho, Carbon Footprint*
 
-![Vehicle Fleet](./docs/images/vehicle-fleet.png)
-*Hình 4.5: Quản lý đội xe với thông tin loại xe và trạng thái*
-
-![Route Optimization](./docs/images/route-optimization-map.png)
-*Hình 4.6: Tối ưu tuyến đường với CVRPTW và visualize trên bản đồ*
+**Các chỉ số chính:**
+- 💰 **Doanh thu tháng:** 523.5M VNĐ (+12.8% so với tháng trước)
+- 📦 **Đơn hàng:** 234 orders (145 Delivered, 52 In Transit, 23 Pending, 14 Cancelled)
+- 🚛 **Tỷ lệ sử dụng xe:** 87% (tăng 19% từ 68%)
+- 🌱 **Carbon Emissions:** 580 kg CO2/tuần (giảm 32% từ 850 kg)
+- 📈 **Biểu đồ Line Chart:** Xu hướng doanh thu 12 tháng
+- 🥧 **Biểu đồ Pie Chart:** Phân bổ đơn hàng theo khu vực
 
 ---
 
-### 4.5. Phân Tích Carbon Footprint & ESG
+### 4.4. 🤖 Trợ Lý AI Multi-Agent Stateful
 
-**Mô tả:** Báo cáo tác động môi trường:
-- Dashboard carbon footprint tổng quan (tổng CO2, phân loại Scope 1/2/3)
-- Biểu đồ so sánh khí thải theo thời gian (line chart)
-- Phân tích theo phương tiện, tuyến đường, sản phẩm
-- Đề xuất chuyển đổi xe xanh với ROI analysis
-- Xuất báo cáo ESG tuân thủ GHG Protocol
+Chatbot AI thông minh với khả năng hiểu ngữ cảnh đa lượt, điều phối 6 agent chuyên biệt làm việc song song:
 
-**📸 Chụp ảnh:**
-- Screenshot trang analytics với carbon dashboard (URL: `/analytics`)
-- Screenshot chi tiết 1 đơn hàng với carbon footprint breakdown
-- Screenshot so sánh chi phí giữa xe xăng vs xe điện (comparison table/chart)
+![Multi-Agent AI System](./docs/images/Multiagent.png)
+*Hình 4.10: Trợ lý AI đa tác nhân với trace log chi tiết từng bước xử lý*
 
-![Carbon Analytics](./docs/images/carbon-footprint-dashboard.png)
-*Hình 4.7: Dashboard phân tích carbon footprint theo Scope 1, 2, 3*
+**Quy trình xử lý:**
+1. **Intent Parser Agent:** Phân tích ý định và trích xuất thông tin (SKU, số ngày, địa điểm)
+2. **Demand Agent:** Dự báo nhu cầu với LightGBM (trung bình 125 đơn vị/ngày)
+3. **Inventory Agent:** Kiểm tra tồn kho hiện tại (450 đơn vị tại WH-002)
+4. **Route Agent:** Tìm 3 tuyến đường tối ưu (CVRPTW)
+5. **Finance Agent:** Tính toán chi phí dự kiến (23.5M VNĐ)
+6. **ESG Agent:** Đánh giá carbon footprint (85 kg CO2, giảm 28% nếu dùng xe điện)
 
-![Green Vehicle ROI](./docs/images/green-vehicle-comparison.png)
-*Hình 4.8: So sánh ROI giữa xe xăng và xe điện*
+**Output:** Proposal chi tiết với đề xuất nhập hàng, lựa chọn phương tiện và ước tính tiết kiệm
 
 ---
 
-### 4.6. Quản Lý Đơn Hàng & Đối Tác
+### 4.5. 📦 Quản Lý Kho & Tồn Kho
 
-**Mô tả:** Module quản lý đơn hàng và quan hệ đối tác:
-- Danh sách đơn hàng với bộ lọc trạng thái (Pending, In Transit, Delivered, Cancelled)
-- Timeline chi tiết từng đơn hàng (created → assigned → picked → delivered)
-- Quản lý đối tác: Khách hàng và nhà cung cấp
-- Đánh giá hiệu suất đối tác (delivery rate, quality score)
+Module quản lý kho hàng với bản đồ tương tác Leaflet và thông tin tồn kho thời gian thực:
 
-**📸 Chụp ảnh:**
-- Screenshot trang đơn hàng với bộ lọc (URL: `/orders`)
-- Screenshot chi tiết 1 đơn hàng với timeline và tracking
-- Screenshot trang đối tác (URL: `/partners`)
+![Warehouse Management](./docs/images/quanlykho.png)
+*Hình 4.11: Quản lý kho với bản đồ Leaflet, danh sách SKU và trạng thái tồn kho*
 
-![Order Management](./docs/images/order-list.png)
-*Hình 4.9: Quản lý đơn hàng với bộ lọc và trạng thái*
-
-![Partner Management](./docs/images/partner-list.png)
-*Hình 4.10: Quản lý đối tác và đánh giá hiệu suất*
+**Tính năng:**
+- 🗺️ **Bản đồ Leaflet:** Hiển thị vị trí 4 kho (HCM, Bình Dương, Đồng Nai, Long An)
+- 📊 **Danh sách SKU:** 10 sản phẩm với mức tồn kho, giá trị và status badges
+- ⚠️ **Cảnh báo tự động:** Low Stock (màu vàng), Out of Stock (màu đỏ)
+- 🏢 **Thông tin kho:** Capacity, utilization %, địa chỉ, tọa độ GPS
 
 ---
 
-### 4.7. Báo Cáo & Analytics Tổng Hợp
+### 4.6. 📈 Dự Báo Nhu Cầu (Demand Forecasting)
 
-**Mô tả:** Trung tâm báo cáo và phân tích:
-- Báo cáo doanh thu theo thời gian (ngày/tuần/tháng/quý)
-- Phân tích lợi nhuận theo sản phẩm, khu vực, khách hàng
-- Báo cáo hiệu suất giao hàng (on-time rate, delays)
-- Xuất báo cáo PDF/Excel với logo doanh nghiệp
+Mô hình LightGBM dự báo nhu cầu 7-30 ngày với confidence interval và safety stock:
 
-**📸 Chụp ảnh:**
-- Screenshot trang analytics tổng hợp (URL: `/analytics`)
-- Screenshot các loại biểu đồ: bar, line, pie, heatmap
-- Screenshot form tạo báo cáo tùy chỉnh
+![Demand Forecasting](./docs/images/dubaonhucau.png)
+*Hình 4.12: Biểu đồ dự báo nhu cầu với confidence interval và reorder point*
 
-![Analytics Reports](./docs/images/analytics-reports.png)
-*Hình 4.11: Báo cáo phân tích tổng hợp với nhiều loại biểu đồ*
+**Thông tin dự báo:**
+- 📅 **Horizon:** 14-30 ngày
+- 📊 **Model:** LightGBM Gradient Boosting
+- 🎯 **MAPE:** 11.2% (độ chính xác 88.8%)
+- 📉 **Line Chart:** Dữ liệu lịch sử + Dự báo + Confidence bands (80%, 95%)
+- 🛡️ **Safety Stock:** 180 đơn vị (Service level 95%)
+- 🔔 **Reorder Point:** 650 đơn vị (màu đỏ đứt nét)
+
+---
+
+### 4.7. 🚛 Quản Lý Phương Tiện
+
+Danh sách phương tiện với thông tin chi tiết về loại xe, tải trọng, trạng thái và carbon emission:
+
+![Vehicle Management](./docs/images/vehicle.png)
+*Hình 4.13: Quản lý đội xe với thông tin loại nhiên liệu, tải trọng và trạng thái hoạt động*
+
+**Thông tin phương tiện:**
+- 🚐 **8 phương tiện:** 4 Diesel/Gasoline, 2 Electric, 2 Hybrid
+- 📊 **Status:** Available (màu xanh), In Use (màu vàng), Maintenance (màu đỏ)
+- ⚙️ **Specs:** Capacity (tons), fuel consumption, CO2 emissions
+- 🔋 **Green Vehicles:** Xe điện Fuso eCanter (0 emissions), Hybrid Mercedes Sprinter (giảm 45% CO2)
+
+---
+
+### 4.8. 🗺️ Tối Ưu Tuyến Đường (CVRPTW)
+
+Thuật toán Vehicle Routing Problem với ràng buộc tải trọng và cửa sổ thời gian:
+
+![Route Optimization](./docs/images/lotrinhvrp.png)
+*Hình 4.14: Tối ưu tuyến đường với CVRPTW trên bản đồ Leaflet*
+
+**Tính năng:**
+- 🗺️ **Visualize trên bản đồ:** Markers (kho + điểm giao hàng) + Polylines (tuyến đường)
+- 🎯 **Thuật toán:** Clarke-Wright Savings + 2-opt Local Search
+- 📊 **So sánh phương án:** 3-4 routes với chi tiết km, thời gian, chi phí, CO2
+- 🏆 **Route tối ưu:** Highlight màu xanh với total distance, fuel cost, emissions
+- ⏰ **Time Windows:** Ràng buộc thời gian giao hàng cho từng điểm
+
+---
+
+### 4.9. 🌍 Vận Chuyển Quốc Tế & Ghép Chuyến
+
+Module vận chuyển xuyên biên giới và tối ưu hóa ghép chuyến (Coloading):
+
+![International Shipping](./docs/images/vanchuyenquocte.png)
+*Hình 4.15: Quản lý vận chuyển quốc tế với customs, tracking và documentation*
+
+![Coloading Optimization](./docs/images/ghepchuyen.png)
+*Hình 4.16: Tối ưu ghép chuyến để tăng tỷ lệ sử dụng phương tiện lên 87%*
+
+**Tính năng ghép chuyến:**
+- 🚛 **Bin Packing Algorithm:** Tối ưu sắp xếp hàng hóa theo tải trọng và thể tích
+- 📦 **Coloading Score:** Đánh giá khả năng ghép (địa điểm, thời gian, tải trọng tương thích)
+- 💰 **Tiết kiệm chi phí:** 15-25% nhờ chia sẻ chi phí vận chuyển
+- 🌱 **Giảm CO2:** 20-30% do giảm số chuyến xe
+
+---
+
+### 4.10. 📋 Quản Lý Đơn Hàng & Giao Hàng
+
+Theo dõi đơn hàng từ tạo đến giao với timeline chi tiết và real-time tracking:
+
+![Order Management](./docs/images/giaohang.png)
+*Hình 4.17: Quản lý đơn hàng với bộ lọc trạng thái và timeline tracking*
+
+**Trạng thái đơn hàng:**
+- 📝 **Pending:** 23 orders (màu vàng)
+- 🚚 **In Transit:** 52 orders (màu xanh dương)
+- ✅ **Delivered:** 145 orders (màu xanh lá)
+- ❌ **Cancelled:** 14 orders (màu đỏ)
+
+**Timeline:** Created → Assigned → Picked → In Transit → Delivered
+
+---
+
+### 4.11. 👥 Quản Lý Khách Hàng & Đối Tác
+
+Quản lý quan hệ khách hàng và nhà cung cấp với đánh giá hiệu suất:
+
+![Customer Management](./docs/images/khachhang.png)
+*Hình 4.18: Quản lý khách hàng với lịch sử đơn hàng và rating*
+
+**Thông tin khách hàng:**
+- 📊 **20 đối tác:** 12 Customers, 8 Suppliers
+- ⭐ **Rating:** 1-5 sao dựa trên delivery rate, quality, payment
+- 📈 **Total Orders:** Tổng số đơn hàng và doanh thu
+- 📞 **Contact Info:** Email, phone, địa chỉ, tax code
+
+---
+
+### 4.12. 📊 Báo Cáo & Analytics Tổng Hợp
+
+Trung tâm báo cáo với biểu đồ đa dạng và khả năng xuất PDF/Excel:
+
+![Analytics Reports](./docs/images/baocao.png)
+*Hình 4.19: Báo cáo phân tích tổng hợp với Line Chart, Bar Chart, Pie Chart, Heatmap*
+
+**Các loại báo cáo:**
+- 💰 **Doanh thu:** Line chart 12 tháng với trend line
+- 📊 **Top sản phẩm:** Bar chart 10 SKUs bán chạy nhất
+- 🗺️ **Phân bổ khu vực:** Pie chart theo tỉnh thành
+- 📈 **Lợi nhuận:** Stacked bar chart (Revenue - Cost = Profit)
+- 🌡️ **Heatmap:** Hiệu suất giao hàng theo ngày trong tuần
+
+**Export:** PDF, Excel, CSV với logo doanh nghiệp và timestamp
 
 ---
 
