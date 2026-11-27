@@ -3,6 +3,7 @@ EcoLogix AI - Customer & Supplier Partner Management Service
 Quản lý đối tác phân phối, lịch sử đơn hàng khách hàng và công nợ nhà cung cấp (Full CRUD).
 """
 from typing import Optional, Tuple
+
 from backend.database.connection import execute_query, execute_insert, execute_update, rows_to_dicts
 from backend.utils.helpers import log_activity
 from backend.utils.validators import validate_non_empty

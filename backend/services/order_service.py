@@ -100,19 +100,22 @@ def create_order(
     if execute_query("SELECT id FROM orders WHERE LOWER(order_code) = LOWER(?);", (order_code.strip(),)):
         return False, f"Mã đơn hàng `{order_code}` đã tồn tại.", None
 
-    cust_rows = execute_query("SELECT district FROM customers WHERE id = ?;", (customer_id,))
+    cust_rows = execute_query("SELECT district FROM customers WHERE id = ? AND company_id = ?;", (customer_id, company_id))
     if not cust_rows:
         return False, "Khách hàng không hợp lệ.", None
     is_restricted = 1 if cust_rows[0]["district"] in ("Quận 1", "Quận 3", "Quận 5", "Quận 10") else 0
+
+    if not execute_query("SELECT id FROM warehouses WHERE id = ? AND company_id = ?;", (warehouse_id, company_id)):
+        return False, "Kho không hợp lệ.", None
 
     total_weight = 0.0
     total_amount = 0.0
     resolved_items = []
     if items:
         for item in items:
-            p_rows = execute_query("SELECT id, unit_price, weight_kg FROM products WHERE id = ?;", (item["product_id"],))
+            p_rows = execute_query("SELECT id, unit_price, weight_kg FROM products WHERE id = ? AND company_id = ?;", (item["product_id"], company_id))
             if not p_rows:
-                continue
+                return False, "Sản phẩm không hợp lệ.", None
             qty = max(1, int(item.get("quantity", 1)))
             p = p_rows[0]
             total_weight += p["weight_kg"] * qty
