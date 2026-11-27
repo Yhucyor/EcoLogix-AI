@@ -67,7 +67,9 @@ for mount_path, directory, mount_name in (
 
 
 def serve_webapp():
-    return FileResponse(FRONTEND_INDEX, media_type="text/html")
+    res = FileResponse(FRONTEND_INDEX, media_type="text/html")
+    res.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return res
 
 
 SPA_ROUTES = (

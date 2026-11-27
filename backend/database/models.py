@@ -396,9 +396,9 @@ def _ensure_column(cursor, table: str, column: str, definition: str, dialect: st
 
 def init_database():
     """Khởi tạo toàn bộ 24 bảng và nâng cấp cột bổ sung an toàn (SQLite & TiDB)."""
-    dialect = get_db_dialect()
-    ddl = SCHEMA_SQL if dialect == "sqlite" else SCHEMA_SQL.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "INT NOT NULL AUTO_INCREMENT PRIMARY KEY")
     with get_db() as conn:
+        dialect = get_db_dialect()
+        ddl = SCHEMA_SQL if dialect == "sqlite" else SCHEMA_SQL.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "INT NOT NULL AUTO_INCREMENT PRIMARY KEY")
         cur = conn.cursor()
         existing_map = None
         if dialect == "mysql":

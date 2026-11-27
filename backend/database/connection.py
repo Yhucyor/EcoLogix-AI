@@ -91,7 +91,10 @@ def get_db_dialect() -> str:
     _ensure_dotenv_loaded()
     if os.environ.get("ECOLOGIX_DB_PATH"):
         return "sqlite"
-    if os.environ.get("TIDB_HOST", "").strip():
+    tidb_flag = (os.environ.get("TI_DB_ENABLED") or os.environ.get("TIDB_ENABLED") or "").strip().lower()
+    if tidb_flag in ("false", "0", "no"):
+        return "sqlite"
+    if os.environ.get("TIDB_HOST", "").strip() and os.environ.get("TIDB_USER", "").strip():
         return "mysql"
     db_url = os.environ.get("DATABASE_URL", "").strip().lower()
     if db_url.startswith("mysql"):
@@ -418,9 +421,13 @@ def _get_tidb_connection() -> _PyMySQLConnWrapper:
 
 
 def get_connection():
-    """Tạo kết nối TiDB Cloud (nếu cấu hình) hoặc SQLite cục bộ."""
+    """Tạo kết nối TiDB Cloud (nếu cấu hình) hoặc tự động fallback sang SQLite cục bộ."""
     if is_tidb_enabled():
-        return _get_tidb_connection()
+        try:
+            return _get_tidb_connection()
+        except Exception as exc:
+            print(f"⚠️ Không thể kết nối TiDB Cloud ({exc}), tự động chuyển sang SQLite cục bộ.")
+            os.environ["TI_DB_ENABLED"] = "false"
     db_path = get_db_path()
     parent_dir = os.path.dirname(os.path.abspath(db_path))
     if parent_dir and not os.path.isdir(parent_dir):

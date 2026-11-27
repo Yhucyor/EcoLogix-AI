@@ -1,5 +1,71 @@
 const { useState, useEffect, useRef, useMemo } = React;
 
+function WarehouseMap({ address, onLocationChange }) {
+  const [position, setPosition] = useState(null);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    if (!address) {
+      setPosition(null);
+      setError(null);
+      return;
+    }
+    const handler = setTimeout(() => {
+      const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}`;
+      fetch(url, { headers: { 'User-Agent': 'AIinEcoApp/1.0' } })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data && data.length > 0) {
+            const latNum = Number(data[0].lat);
+            const lngNum = Number(data[0].lon);
+            setPosition({ lat: latNum, lng: lngNum });
+            setError(null);
+            if (typeof onLocationChange === 'function') {
+              onLocationChange(latNum, lngNum);
+            }
+          } else {
+            setPosition(null);
+            setError('Không tìm thấy vị trí');
+            if (typeof onLocationChange === 'function') {
+              onLocationChange(null, null);
+            }
+          }
+        })
+        .catch((e) => {
+          console.error('Geocode error', e);
+          setError('Lỗi khi tra cứu vị trí');
+          setPosition(null);
+          if (typeof onLocationChange === 'function') {
+            onLocationChange(null, null);
+          }
+        });
+    }, 500);
+    return () => clearTimeout(handler);
+  }, [address]);
+
+  return (
+    <div className="mt-3">
+      {error && <div className="text-red-500 text-xs mb-1 font-medium">{error}</div>}
+      <div className="h-[220px] w-full rounded-xl overflow-hidden border border-sky-100">
+        {position ? (
+          <EcoLeafletMap
+            depot={position}
+            routes={[]}
+            heightClass="h-[220px]"
+            defaultTheme="osm"
+            zoom={15}
+            openDepotPopup={false}
+          />
+        ) : (
+          <div className="flex items-center justify-center h-full bg-slate-50 text-slate-400 text-xs">
+            🗺️ Nhập địa chỉ để tự động định vị trên bản đồ
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // ==================== 5. INVENTORY VIEW (MODULE 05) ====================
 function InventoryView({ showToast, onRefreshHeader }) {
   const [tab, setTab] = useState('stock');
@@ -8,7 +74,7 @@ function InventoryView({ showToast, onRefreshHeader }) {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [skuForm, setSkuForm] = useState({ sku: 'SKU-007', name: '', category: 'Đồ uống', unit: 'Thùng', unit_price: 185000, weight_kg: 10, min_stock: 40, max_stock: 300 });
-  const [whForm, setWhForm] = useState({ name: '', code: '', address: '', capacity_m3: 2500 });
+  const [whForm, setWhForm] = useState({ name: '', code: '', address: '', capacity_m3: 2500, lat: null, lng: null });
   const [txForm, setTxForm] = useState({ product_id: 1, warehouse_id: 1, to_warehouse_id: 2, trans_type: 'IN', quantity: 50, note: 'Nhập hàng bổ sung' });
 
   const load = async () => {
@@ -44,9 +110,15 @@ function InventoryView({ showToast, onRefreshHeader }) {
   const addWarehouse = async (e) => {
     e.preventDefault();
     try {
-      const r = await apiFetch('/api/inventory/warehouses', { method: 'POST', body: JSON.stringify(whForm) });
+      // Ensure lat/lng are included if available
+      const payload = { ...whForm };
+      if (whForm.lat != null && whForm.lng != null) {
+        payload.lat = whForm.lat;
+        payload.lng = whForm.lng;
+      }
+      const r = await apiFetch('/api/inventory/warehouses', { method: 'POST', body: JSON.stringify(payload) });
       showToast(r.message);
-      setWhForm({ name: '', code: '', address: '', capacity_m3: 2500 });
+      setWhForm({ name: '', code: '', address: '', capacity_m3: 2500, lat: null, lng: null });
       load();
     } catch (err) { showToast(err.message, 'error'); }
   };
@@ -135,6 +207,7 @@ function InventoryView({ showToast, onRefreshHeader }) {
             <input value={whForm.name} onChange={(e) => setWhForm({ ...whForm, name: e.target.value })} placeholder="Tên kho *" className="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:border-brand-500" required />
             <input value={whForm.code} onChange={(e) => setWhForm({ ...whForm, code: e.target.value })} placeholder="Mã kho (VD: WH-Q7-01) *" className="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:border-brand-500" required />
             <input value={whForm.address} onChange={(e) => setWhForm({ ...whForm, address: e.target.value })} placeholder="Địa chỉ *" className="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:border-brand-500" required />
+            <WarehouseMap address={whForm.address} onLocationChange={(lat, lng) => setWhForm(prev => ({ ...prev, lat, lng }))} />
             <input type="number" value={whForm.capacity_m3} onChange={(e) => setWhForm({ ...whForm, capacity_m3: Number(e.target.value) })} placeholder="Sức chứa m³" className="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:border-brand-500" />
             <button type="submit" className="w-full py-2.5 rounded-full bg-gradient-to-r from-brand-600 to-emerald-500 text-white font-bold shadow-md shadow-brand-500/20">Lưu kho mới</button>
           </form>

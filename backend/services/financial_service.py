@@ -3,6 +3,7 @@ EcoLogix AI - Financial Analytics & ROI Service
 Truy vấn trực tiếp từ SQLite (`expenses`, `orders`, `routes`, `vehicles`) và tính phân tích độ nhạy theo `config.py`.
 """
 import importlib
+from typing import Optional
 from backend import config
 from backend.database.connection import execute_query, rows_to_dicts
 
