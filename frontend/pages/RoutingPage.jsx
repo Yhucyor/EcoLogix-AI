@@ -7,8 +7,61 @@ const ROUTING_ALGORITHMS = [
   { id: 'clarke_wright', label: 'Clarke-Wright Savings (CVRP)' },
   { id: 'nn_or_opt', label: 'TW Nearest Neighbor + 2-Opt & Or-Opt' },
 ];
+const ROUTING_COLOAD_COLOR = '#7C3AED';
+const ROUTING_COLOAD_STOP_LABELS = { PICKUP: 'Lấy hàng', DROPOFF: 'Giao hàng' };
+const ROUTING_NO_COLOAD_STOPS = [];
 
-function RoutingView({ showToast, onRefreshHeader }) {
+function routingColoadPopupText(value) {
+  const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  return String(value ?? '').replace(/[&<>"']/g, (character) => entities[character]);
+}
+
+function RoutingColoadBackhaul({ matches, loading, error, onShowMap }) {
+  return (
+    <section aria-labelledby="routing-coload-heading" className="eco-card-glow bg-white p-4 sm:p-6 rounded-3xl border border-sky-100 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h4 id="routing-coload-heading" className="font-extrabold text-sm m-0">🤝 Các chặng Ghép chuyến Liên doanh nghiệp (B2B Backhaul Stops)</h4>
+        {onShowMap && (
+          <button type="button" onClick={onShowMap} className="text-xs font-bold text-violet-700 underline">Xem trên bản đồ</button>
+        )}
+      </div>
+      {loading && <p role="status" className="mt-3 text-xs text-text-sub">Đang tải các đơn ghép đã xác nhận…</p>}
+      {error && <p role="alert" className="mt-3 text-xs text-red-700">{error}</p>}
+      {!matches.length && !loading && !error && <p className="mt-3 text-xs text-text-sub">Chưa có đơn ghép chiều về đã xác nhận.</p>}
+      {matches.length > 0 && (
+        <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+          {matches.map((match) => (
+            <li key={match.match_id} className="min-w-0 rounded-2xl border border-violet-100 bg-violet-50/50 p-3 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="break-words min-w-0 max-w-full rounded-lg bg-violet-100 px-2 py-1 font-bold text-violet-900">{match.shipper_company_name}</span>
+                {match.plate_number && <span className="font-mono font-bold text-slate-700">{match.plate_number}</span>}
+              </div>
+              {match.cargo_description && (
+                <p className="mt-2 break-words font-semibold">{match.cargo_description} · {Number(match.weight_kg).toLocaleString('vi-VN')} kg</p>
+              )}
+              {match.departure_window && <p className="mt-1 text-slate-700">Chiều về {match.departure_window} · Khung giờ đơn ghép {match.time_window}</p>}
+              {match.stops.length > 0 ? (
+                <ol className="mt-2 space-y-1">
+                  {match.stops.map((stop) => (
+                    <li key={stop.stop_type} className="break-words"><strong>{ROUTING_COLOAD_STOP_LABELS[stop.stop_type]}</strong> · {stop.name}</li>
+                  ))}
+                </ol>
+              ) : (
+                <p className="mt-2 text-slate-700">Điểm lấy và giao hàng chưa có trong dữ liệu tuyến.</p>
+              )}
+              <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-2 border-t border-violet-100 pt-2 text-slate-700">
+                <div><dt>Doanh thu tăng thêm</dt><dd className="font-extrabold text-violet-900">{fmtVnd(match.host_extra_revenue_vnd)}</dd></div>
+                <div><dt>CO₂ tiết kiệm</dt><dd className="font-extrabold text-emerald-800">{Number(match.co2_saved_kg ?? 0).toLocaleString('vi-VN')} kg</dd></div>
+              </dl>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function RoutingView({ user, showToast, onRefreshHeader }) {
   const [subTab, setSubTab] = useState('orders'); // 'orders' | 'compare' | 'schedule' | '100points'
   const [initData, setInitData] = useState(null);
   const [selectedOrderIds, setSelectedOrderIds] = useState([]);
@@ -20,14 +73,40 @@ function RoutingView({ showToast, onRefreshHeader }) {
   const [routeResult, setRouteResult] = useState(null);
   const [points100, setPoints100] = useState(null);
   const [scopeCount, setScopeCount] = useState(100);
+  const [showColoadStops, setShowColoadStops] = useState(true);
+  const [marketMatches, setMarketMatches] = useState([]);
+  const [coloadLoading, setColoadLoading] = useState(false);
+  const [coloadError, setColoadError] = useState('');
 
   useEffect(() => {
-    apiFetch('/api/routing').then((d) => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    apiFetch('/api/routing', { signal }).then((d) => {
+      if (signal.aborted) return;
       setInitData(d);
       setSelectedOrderIds((d.pending_orders || []).slice(0, 6).map((o) => o.id));
       if (d.vehicles?.length) setVehicleId(d.vehicles[0].id);
       if (d.preview) setRouteResult(d.preview);
-    }).catch((e) => showToast(e.message, 'error'));
+      if (d.preview?.coload_matched_stops?.length || !user?.has_company || !getAuthToken()) return;
+
+      setColoadLoading(true);
+      apiFetch('/api/coloading/marketplace', { signal }).then((market) => {
+        if (signal.aborted) return;
+        const listingOwners = new Map(market.listings.map((listing) => [listing.id, listing.company_id]));
+        setMarketMatches(market.matches.filter((match) => (
+          listingOwners.has(match.listing_id)
+            ? listingOwners.get(match.listing_id) === user.company_id
+            : match.host_company_name === user.company_name
+        )));
+      }).catch(() => {
+        if (!signal.aborted) setColoadError('Không thể tải các đơn ghép đã xác nhận.');
+      }).finally(() => {
+        if (!signal.aborted) setColoadLoading(false);
+      });
+    }).catch((e) => {
+      if (!signal.aborted) showToast(e.message, 'error');
+    });
+    return () => controller.abort();
   }, []);
 
   const runOptimize = async (save = true, overrideOpts = {}) => {
@@ -132,7 +211,33 @@ function RoutingView({ showToast, onRefreshHeader }) {
         })),
       }] : [],
     };
-  }, [subTab, points100, routeResult]);
+  }, [subTab, points100, routeResult, initData?.depot]);
+
+  const coloadStops = routeResult?.coload_matched_stops || ROUTING_NO_COLOAD_STOPS;
+  const coloadMatches = useMemo(() => {
+    if (!coloadStops.length) return marketMatches.map((match) => ({ ...match, match_id: match.id, stops: [] }));
+    const matches = new Map();
+    for (const stop of coloadStops) {
+      if (!matches.has(stop.match_id)) matches.set(stop.match_id, { ...stop, stops: [] });
+      matches.get(stop.match_id).stops.push(stop);
+    }
+    return [...matches.values()];
+  }, [coloadStops, marketMatches]);
+
+  const hasColoadStops = coloadStops.length > 0;
+  const overlayActive = subTab === 'orders' && showColoadStops && hasColoadStops;
+  const routingMapRoutes = useMemo(() => {
+    if (!overlayActive) return activeMapProps.routes;
+    return [...activeMapProps.routes, ...coloadMatches.map((match) => ({
+      color: ROUTING_COLOAD_COLOR,
+      geometry: match.stops.map(({ lat, lng }) => [lat, lng]),
+      stops: match.stops.map((stop) => ({
+        lat: stop.lat,
+        lng: stop.lng,
+        popup: `<b>${ROUTING_COLOAD_STOP_LABELS[stop.stop_type]}</b><br/>${routingColoadPopupText(stop.name)}<br/>${routingColoadPopupText(stop.shipper_company_name)}`,
+      })),
+    }))];
+  }, [activeMapProps.routes, coloadMatches, overlayActive]);
 
   if (!initData) return <LoadingSkeleton rows={4} />;
 
@@ -301,7 +406,7 @@ function RoutingView({ showToast, onRefreshHeader }) {
               </>
             )}
           </div>
-          <div className="lg:col-span-8 eco-card-glow bg-white p-4 sm:p-6 rounded-3xl border border-sky-100 shadow-sm space-y-3">
+          <div id="routing-vrp-map" className="lg:col-span-8 eco-card-glow bg-white p-4 sm:p-6 rounded-3xl border border-sky-100 shadow-sm space-y-3 scroll-mt-32">
             <div className="flex flex-wrap justify-between items-center gap-2">
               <span className="text-xs font-bold text-text-sub">
                 {subTab === '100points'
@@ -314,14 +419,23 @@ function RoutingView({ showToast, onRefreshHeader }) {
                 {subTab === '100points' && points100 ? `${points100.total_distance_km} km (-${points100.saved_pct}%)` : routeResult ? `${routeResult.total_distance_km} km (-${routeResult.saved_pct}%)` : ''}
               </span>
             </div>
-            <EcoLeafletMap
-              depot={activeMapProps.depot}
-              routes={activeMapProps.routes}
-              showRestrictedZone={enforceTw}
-              heightClass="h-[290px] sm:h-[360px] lg:h-[clamp(380px,54dvh,540px)]"
-              defaultTheme="osm"
-              openDepotPopup={true}
-            />
+            {subTab === 'orders' && hasColoadStops && (
+              <label className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-bold text-violet-800 cursor-pointer">
+                <input type="checkbox" checked={showColoadStops} onChange={(e) => setShowColoadStops(e.target.checked)} className="rounded border-violet-300 text-violet-700" />
+                Hiển thị điểm dừng ghép chuyến
+                {overlayActive && <span className="font-normal text-slate-600">Tím · Tuyến nối điểm lấy và giao hàng ghép</span>}
+              </label>
+            )}
+            <div className={overlayActive ? '[&>div>div:first-child>div:last-child]:hidden' : undefined}>
+              <EcoLeafletMap
+                depot={activeMapProps.depot}
+                routes={routingMapRoutes}
+                showRestrictedZone={enforceTw}
+                heightClass="h-[290px] sm:h-[360px] lg:h-[clamp(380px,54dvh,540px)]"
+                defaultTheme="osm"
+                openDepotPopup={true}
+              />
+            </div>
           </div>
         </div>
       )}
@@ -488,6 +602,18 @@ function RoutingView({ showToast, onRefreshHeader }) {
             </tbody>
           </table>
         </div>
+      )}
+      {(subTab === 'orders' || subTab === 'schedule') && (
+        <RoutingColoadBackhaul
+          matches={coloadMatches}
+          loading={coloadLoading}
+          error={coloadError}
+          onShowMap={subTab === 'schedule' && hasColoadStops ? () => {
+            setShowColoadStops(true);
+            setSubTab('orders');
+            requestAnimationFrame(() => document.getElementById('routing-vrp-map')?.scrollIntoView({ block: 'start' }));
+          } : null}
+        />
       )}
     </div>
   );
