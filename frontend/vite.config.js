@@ -6,8 +6,16 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        main: './index.html',
+      },
+    },
   },
+  publicDir: 'public',
   server: {
     port: 3000,
   },
+  // Copy .jsx files to dist for direct loading
+  assetsInclude: ['**/*.jsx'],
 })
