@@ -2,7 +2,8 @@
 EcoLogix AI - Vehicle & Fleet Management Service
 Quản lý phương tiện vận tải, hiệu suất chạy xe & thống kê phát thải theo xe (Full CRUD).
 """
-from typing import Tuple
+from typing import Optional, Tuple
+
 from backend.database.connection import execute_query, execute_insert, execute_update, rows_to_dicts
 from backend.utils.helpers import log_activity
 from backend.utils.validators import validate_non_empty, validate_positive

@@ -2,6 +2,8 @@
 EcoLogix AI - ESG & Carbon Emission Service
 Truy vấn dữ liệu phát thải CO2 thực tế từ `esg_reports`, `carbon_emissions`, `routes` và `vehicles`.
 """
+from typing import Optional
+
 from backend.database.connection import execute_query, rows_to_dicts
 
 
