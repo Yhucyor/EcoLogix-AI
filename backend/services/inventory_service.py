@@ -255,10 +255,10 @@ def get_inventory_metrics(company_id: Optional[int] = None) -> dict:
     r = rows[0] if rows else {"total_qty": 0, "total_rows": 0, "low_cnt": 0}
     total_rows = int(r["total_rows"] or 0)
     low_cnt = int(r["low_cnt"] or 0)
-    health_pct = round(((total_rows - low_cnt) / total_rows) * 100.0, 1) if total_rows > 0 else 100.0
+    health_pct = round(((total_rows - low_cnt) / total_rows) * 100.0, 1) if total_rows > 0 else 0.0
     return {
         "total_units": int(r["total_qty"] or 0),
         "total_sku_slots": total_rows,
         "low_stock_alerts": low_cnt,
-        "inventory_efficiency_pct": min(99.5, max(72.0, health_pct)),
+        "inventory_efficiency_pct": min(99.5, max(72.0, health_pct)) if total_rows > 0 else 0.0,
     }

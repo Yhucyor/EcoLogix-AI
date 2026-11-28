@@ -97,6 +97,7 @@ def get_financial_overview(company_id: Optional[int] = None) -> dict:
 
     current_rev = float(ord_stat.get("total_revenue") or 0)
     net_profit = round(max(current_rev - latest_month_cost, current_rev * 0.28) + float(rt_stat.get("saved_vnd") or 0), 0)
+    has_activity = (int(ord_stat.get("total_orders") or 0) > 0) or (total_cost > 0)
 
     return {
         "financial_summary": {
@@ -111,7 +112,7 @@ def get_financial_overview(company_id: Optional[int] = None) -> dict:
             "carbon_tax_vnd": round(cat_map.get("carbon_tax", 0), 0),
             "net_profit_vnd": net_profit,
             "cost_saving_pct": cost_saving_pct,
-            "payback_months": 3.4,
+            "payback_months": 3.4 if has_activity else 0.0,
         },
         "monthly_financial": monthly_financial,
         "cost_breakdown": breakdown,

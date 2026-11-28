@@ -401,15 +401,16 @@ def seed_all():
     print("✅ Đã seed dữ liệu mẫu liên kết đầy đủ cho toàn bộ 24 bảng của EcoLogix AI!")
 
 
-def seed_starter_company_data(company_id: int, company_name: str, admin_user_id: int = 1):
-    """Khởi tạo bộ dữ liệu vận hành khởi đầu cho một doanh nghiệp mới:
-    Kho bãi, sản phẩm FMCG, tồn kho, phương tiện, khách hàng, đơn hàng chờ và báo cáo ESG/Tài chính.
+def seed_starter_company_data(company_id: int, company_name: str, admin_user_id: int = 1, include_demo_data: bool = False):
+    """Khởi tạo cấu hình mặc định cho doanh nghiệp mới.
+    Mặc định (include_demo_data=False) tài khoản mới sẽ hoàn toàn trống (0 kho, 0 đơn, 0 xe, 0 chi phí)
+    để người dùng tự nhập liệu thực tế.
     """
     clean_name = (company_name or f"Doanh Nghiệp #{company_id}").strip()
     with get_db() as conn:
         cursor = conn.cursor()
 
-        # 1. System Settings
+        # 1. System Settings mặc định cho doanh nghiệp mới
         settings = [
             (company_id, "FUEL_PRICE_PER_LITER", "23500", "Giá xăng/dầu cơ sở áp dụng (VNĐ/Lít)"),
             (company_id, "CARBON_TAX_RATE", "500", "Đơn giá thuế phát thải Carbon (VNĐ/kg CO2)"),
@@ -426,6 +427,18 @@ def seed_starter_company_data(company_id: int, company_name: str, admin_user_id:
                     "INSERT INTO system_settings (company_id, setting_key, setting_value, description) VALUES (?, ?, ?, ?);",
                     s,
                 )
+
+        if not include_demo_data:
+            if admin_user_id:
+                cursor.execute("""
+                INSERT INTO notifications (user_id, title, message, type, is_read)
+                VALUES (?, ?, ?, 'info', 0);
+                """, (
+                    admin_user_id,
+                    f"Chào mừng đến với không gian vận hành {clean_name}",
+                    "Tài khoản doanh nghiệp mới đã sẵn sàng. Hãy bắt đầu bằng cách thêm Kho hàng, Sản phẩm, Phương tiện và Đơn hàng đầu tiên của bạn!",
+                ))
+            return
 
         # 2. Central Warehouse
         wh_code = f"WH-C{company_id}-01"
