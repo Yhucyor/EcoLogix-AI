@@ -317,7 +317,8 @@ def add_more_data():
         # 7. Add carbon emissions records
         print("🌱 Thêm carbon emissions records...")
         cur.execute("SELECT id, co2_emission_kg, fuel_consumed_liters, route_date FROM routes ORDER BY id DESC LIMIT 20")
-        for route_id, co2_kg, fuel_liters, route_date in cur.fetchall():
+        for r in cur.fetchall():
+            route_id, co2_kg, fuel_liters, route_date = r[0], r[1], r[2], r[3]
             cur.execute("""
                 INSERT INTO carbon_emissions (route_id, co2_kg, fuel_liters, calculation_date, standard)
                 VALUES (?, ?, ?, ?, 'GHG Protocol Scope 1 + ISO 14064')

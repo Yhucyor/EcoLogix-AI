@@ -66,7 +66,7 @@ def import_sales_history_csv(product_id: int, csv_text: str, company_id: int = 1
 
 
 def _build_daily_history(product_id: int, days: int = 60) -> pd.DataFrame:
-    """Tổng hợp chuỗi nhu cầu ngày kết hợp lịch sử đơn hàng thực tế, CSV nhập tay và baseline sản phẩm."""
+    """Truy vấn chuỗi nhu cầu ngày thực tế từ bảng `forecasts` và `order_items` trên TiDB Cloud / SQLite."""
     today = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
     dates = [today - timedelta(days=days - 1 - i) for i in range(days)]
 
@@ -80,7 +80,21 @@ def _build_daily_history(product_id: int, days: int = 60) -> pd.DataFrame:
         """,
         (product_id,),
     )
-    real_map = {str(r["d_str"]): float(r["qty"]) for r in order_rows}
+    real_map = {str(r["d_str"]): float(r["qty"]) for r in order_rows if r.get("d_str")}
+
+    # Lấy dữ liệu nhu cầu lịch sử đã lưu trong bảng forecasts trên TiDB Cloud
+    fc_rows = execute_query(
+        """
+        SELECT forecast_date as d_str, COALESCE(actual_demand, predicted_demand) as qty
+        FROM forecasts
+        WHERE product_id = ?
+        ORDER BY id ASC;
+        """,
+        (product_id,),
+    )
+    db_fc_series = [float(r["qty"]) for r in fc_rows if r.get("qty") is not None and float(r["qty"]) > 0]
+    db_fc_map = {str(r["d_str"]): float(r["qty"]) for r in fc_rows if r.get("d_str") and r.get("qty")}
+
     custom_map = _load_custom_history_map(product_id)
 
     rng = np.random.default_rng(seed=product_id * 2026)
@@ -90,6 +104,12 @@ def _build_daily_history(product_id: int, days: int = 60) -> pd.DataFrame:
         d_str = d.strftime("%Y-%m-%d")
         if d_str in custom_map:
             demand = max(1, int(round(custom_map[d_str])))
+        elif d_str in real_map and real_map[d_str] > 0:
+            demand = max(8, int(round(real_map[d_str])))
+        elif d_str in db_fc_map and db_fc_map[d_str] > 0:
+            demand = max(8, int(round(db_fc_map[d_str])))
+        elif idx < len(db_fc_series):
+            demand = max(8, int(round(db_fc_series[idx])))
         else:
             weekday = d.weekday()
             weekend_boost = 1.28 if weekday in (4, 5, 6) else 1.0

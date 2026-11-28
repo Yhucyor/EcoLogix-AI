@@ -228,7 +228,7 @@ function InventoryView({ showToast, onRefreshHeader }) {
 
       {tab === 'tx' && (
         <form onSubmit={submitTx} className="max-w-xl eco-card-glow bg-white p-5 sm:p-6 rounded-3xl border border-sky-100 shadow-sm space-y-3 text-xs">
-          <h4 className="font-extrabold text-sm m-0">Thực hiện Giao dịch Kho (Ghi trực tiếp SQLite)</h4>
+          <h4 className="font-extrabold text-sm m-0">Thực hiện Giao dịch Kho (Đồng bộ TiDB Cloud)</h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <select value={txForm.trans_type} onChange={(e) => setTxForm({ ...txForm, trans_type: e.target.value })} className="px-3.5 py-2.5 rounded-xl border border-sky-200 bg-slate-50/70 font-bold">
               <option value="IN">Nhập kho (IN)</option>
