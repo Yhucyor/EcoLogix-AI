@@ -54,86 +54,48 @@ def _build_product_svg_data_uri(title: str, subtitle: str, bg1: str, bg2: str, i
     return f"data:image/svg+xml;base64,{b64}"
 
 
+ONLINE_PRODUCT_PHOTOS = {
+    "chili_sauce": "https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?auto=format&fit=crop&w=800&q=80",
+    "mineral_water": "https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&w=800&q=80",
+    "rice": "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=800&q=80",
+    "nut_milk": "https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=800&q=80",
+    "fresh_milk": "https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=800&q=80",
+    "eco_cleaning": "https://images.unsplash.com/photo-1585421514738-01798e348b17?auto=format&fit=crop&w=800&q=80",
+    "detergent": "https://images.unsplash.com/photo-1583947215259-38e31be8751f?auto=format&fit=crop&w=800&q=80",
+    "coffee": "https://images.unsplash.com/photo-1559056199-641a0ac8b55e?auto=format&fit=crop&w=800&q=80",
+    "tea_beverage": "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=800&q=80",
+    "soda_can": "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=800&q=80",
+    "cooking_oil": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=800&q=80",
+    "noodles": "https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?auto=format&fit=crop&w=800&q=80",
+}
+
+
 def get_product_overview_image(name: str = "", category: str = "", sku: str = "") -> str:
-    """Trả về ảnh tổng quát trực quan (Base64 SVG XML hợp lệ 100%) theo sản phẩm."""
+    """Trả về link ảnh chụp thực tế sắc nét trên mạng tương ứng với từng mặt hàng / nhóm ngành hàng."""
     text = f"{name} {category} {sku}".lower()
-    display_label = (name.strip()[:34] + ("..." if len(name.strip()) > 34 else "")) if name and name.strip() else "SẢN PHẨM FMCG"
     if any(k in text for k in ("tương ớt", "nước chấm", "nước tương", "gia vị", "muối", "sốt")):
-        icon = (
-            '<rect x="18" y="32" width="34" height="76" rx="10" fill="#ffffff"/>'
-            '<path d="M25 14 H45 L49 32 H21 Z" fill="#fde047"/>'
-            '<rect x="27" y="6" width="16" height="9" rx="3" fill="#dc2626"/>'
-            '<rect x="22" y="50" width="26" height="36" rx="6" fill="#ef4444"/>'
-            '<circle cx="35" cy="68" r="7" fill="#fef08a"/>'
-            '<rect x="58" y="42" width="30" height="66" rx="9" fill="#fff7ed"/>'
-            '<rect x="64" y="26" width="18" height="16" rx="4" fill="#ea580c"/>'
-            '<rect x="62" y="60" width="22" height="30" rx="5" fill="#c2410c"/>'
-        )
-        return _build_product_svg_data_uri("GIA VỊ & NƯỚC CHẤM ĐÓNG THÙNG", display_label, "#dc2626", "#f97316", icon)
+        return ONLINE_PRODUCT_PHOTOS["chili_sauce"]
     if any(k in text for k in ("dầu ăn", "dầu thực vật", "dầu đậu nành", "dầu")):
-        icon = (
-            '<rect x="18" y="28" width="46" height="80" rx="14" fill="#fef08a"/>'
-            '<rect x="31" y="12" width="20" height="16" rx="5" fill="#ca8a04"/>'
-            '<path d="M64 42 H74 A10 10 0 0 1 74 68 H64" stroke="#fef08a" stroke-width="6" fill="none"/>'
-            '<rect x="25" y="48" width="32" height="40" rx="8" fill="#f59e0b"/>'
-            '<path d="M41 55 C48 65 48 75 41 81 C34 75 34 65 41 55 Z" fill="#fef9c3"/>'
-        )
-        return _build_product_svg_data_uri("DẦU ĂN THỰC VẬT CAO CẤP", display_label, "#d97706", "#eab308", icon)
+        return ONLINE_PRODUCT_PHOTOS["cooking_oil"]
     if any(k in text for k in ("gạo", "st25", "lương thực", "ngũ cốc", "nếp")):
-        icon = (
-            '<rect x="14" y="22" width="60" height="86" rx="14" fill="#ffffff"/>'
-            '<path d="M22 22 Q44 10 66 22" stroke="#16a34a" stroke-width="5" fill="none"/>'
-            '<rect x="22" y="38" width="44" height="50" rx="10" fill="#dcfce7"/>'
-            '<ellipse cx="44" cy="63" rx="14" ry="18" fill="#22c55e"/>'
-            '<path d="M44 48 V78" stroke="#ffffff" stroke-width="3"/>'
-        )
-        return _build_product_svg_data_uri("GẠO THƠM SINH THÁI ST25", display_label, "#059669", "#0d9488", icon)
-    if any(k in text for k in ("sữa", "dinh dưỡng", "sữa hạt", "sữa tươi", "dairy")):
-        icon = (
-            '<rect x="16" y="28" width="44" height="80" rx="9" fill="#ffffff"/>'
-            '<polygon points="16,28 38,12 60,28" fill="#bae6fd"/>'
-            '<rect x="22" y="46" width="32" height="38" rx="7" fill="#0284c7"/>'
-            '<circle cx="38" cy="65" r="9" fill="#ffffff"/>'
-            '<rect x="66" y="44" width="34" height="64" rx="7" fill="#f0f9ff"/>'
-            '<rect x="71" y="58" width="24" height="30" rx="5" fill="#38bdf8"/>'
-        )
-        return _build_product_svg_data_uri("SỮA & DINH DƯỠNG ORGANIC", display_label, "#0284c7", "#2563eb", icon)
-    if any(k in text for k in ("cà phê", "coffee", "trà", "tea")):
-        icon = (
-            '<rect x="14" y="26" width="52" height="82" rx="12" fill="#fffbeb"/>'
-            '<rect x="20" y="42" width="40" height="48" rx="8" fill="#78350f"/>'
-            '<ellipse cx="40" cy="66" rx="11" ry="14" fill="#d97706"/>'
-            '<path d="M40 54 Q45 66 40 78" stroke="#fffbeb" stroke-width="2.5" fill="none"/>'
-            '<rect x="72" y="52" width="28" height="56" rx="8" fill="#fde68a"/>'
-        )
-        return _build_product_svg_data_uri("CÀ PHÊ RANG XAY & TRÀ", display_label, "#78350f", "#d97706", icon)
-    if any(k in text for k in ("bột giặt", "nước giặt", "rửa chén", "hóa mỹ phẩm", "tẩy rửa", "khăn giấy", "giấy")):
-        icon = (
-            '<rect x="16" y="26" width="52" height="82" rx="14" fill="#ffffff"/>'
-            '<rect x="30" y="10" width="22" height="16" rx="4" fill="#38bdf8"/>'
-            '<path d="M68 42 H78 A10 10 0 0 1 78 68 H68" stroke="#ffffff" stroke-width="6" fill="none"/>'
-            '<circle cx="42" cy="68" r="18" fill="#06b6d4"/>'
-            '<circle cx="54" cy="46" r="6" fill="#67e8f9"/>'
-        )
-        return _build_product_svg_data_uri("HÓA MỸ PHẨM SINH HỌC XANH", display_label, "#0891b2", "#0284c7", icon)
+        return ONLINE_PRODUCT_PHOTOS["rice"]
+    if any(k in text for k in ("sữa hạt", "organic", "hạnh nhân", "óc chó")):
+        return ONLINE_PRODUCT_PHOTOS["nut_milk"]
+    if any(k in text for k in ("sữa", "dinh dưỡng", "sữa tươi", "dairy")):
+        return ONLINE_PRODUCT_PHOTOS["fresh_milk"]
+    if any(k in text for k in ("rửa chén", "lau sàn", "tẩy rửa")):
+        return ONLINE_PRODUCT_PHOTOS["eco_cleaning"]
+    if any(k in text for k in ("bột giặt", "nước giặt", "hóa mỹ phẩm", "khăn giấy", "giấy")):
+        return ONLINE_PRODUCT_PHOTOS["detergent"]
+    if any(k in text for k in ("cà phê", "coffee")):
+        return ONLINE_PRODUCT_PHOTOS["coffee"]
+    if any(k in text for k in ("trà", "tea")):
+        return ONLINE_PRODUCT_PHOTOS["tea_beverage"]
     if any(k in text for k in ("mì", "phở", "bún", "miến", "bánh", "thực phẩm khô", "snack")):
-        icon = (
-            '<rect x="12" y="28" width="66" height="80" rx="12" fill="#ffffff"/>'
-            '<rect x="18" y="36" width="54" height="64" rx="9" fill="#ffedd5"/>'
-            '<path d="M24 54 Q34 44 45 54 T66 54" stroke="#ea580c" stroke-width="4" fill="none"/>'
-            '<path d="M24 68 Q34 58 45 68 T66 68" stroke="#f97316" stroke-width="4" fill="none"/>'
-            '<path d="M24 82 Q34 72 45 82 T66 82" stroke="#fb923c" stroke-width="4" fill="none"/>'
-        )
-        return _build_product_svg_data_uri("THỰC PHẨM KHÔ & MÌ ĐÓNG THÙNG", display_label, "#ea580c", "#d97706", icon)
-    icon = (
-        '<rect x="16" y="26" width="38" height="82" rx="10" fill="#ffffff"/>'
-        '<rect x="21" y="18" width="28" height="8" rx="4" fill="#a7f3d0"/>'
-        '<rect x="20" y="46" width="30" height="40" rx="6" fill="#10b981"/>'
-        '<circle cx="35" cy="66" r="8" fill="#ffffff"/>'
-        '<rect x="60" y="36" width="34" height="72" rx="9" fill="#ecfdf5"/>'
-        '<rect x="64" y="54" width="26" height="34" rx="5" fill="#059669"/>'
-    )
-    return _build_product_svg_data_uri("ĐỒ UỐNG & NƯỚC GIẢI KHÁT", display_label, "#059669", "#0284c7", icon)
+        return ONLINE_PRODUCT_PHOTOS["noodles"]
+    if any(k in text for k in ("khoáng", "điện giải", "ion", "suối")):
+        return ONLINE_PRODUCT_PHOTOS["mineral_water"]
+    return ONLINE_PRODUCT_PHOTOS["soda_can"]
 
 
 # Danh mục hàng hóa mới tiềm năng dùng để đối chiếu với lịch sử bán hàng & tồn kho của doanh nghiệp

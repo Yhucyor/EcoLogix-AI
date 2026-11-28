@@ -36,9 +36,49 @@ function buildFallbackProductSvg(name = '', category = '', sku = '') {
   return 'data:image/svg+xml;base64,' + window.btoa(unescape(encodeURIComponent(svg)));
 }
 
+function getOnlineProductPhoto(name = '', category = '', sku = '') {
+  const txt = `${name} ${category} ${sku}`.toLowerCase();
+  if (txt.includes('tương ớt') || txt.includes('nước chấm') || txt.includes('nước tương') || txt.includes('gia vị') || txt.includes('sốt')) {
+    return 'https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?auto=format&fit=crop&w=800&q=80';
+  }
+  if (txt.includes('dầu ăn') || txt.includes('dầu thực vật') || txt.includes('dầu')) {
+    return 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=800&q=80';
+  }
+  if (txt.includes('gạo') || txt.includes('st25') || txt.includes('lương thực') || txt.includes('ngũ cốc')) {
+    return 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=800&q=80';
+  }
+  if (txt.includes('sữa hạt') || txt.includes('organic')) {
+    return 'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=800&q=80';
+  }
+  if (txt.includes('sữa') || txt.includes('dinh dưỡng')) {
+    return 'https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=800&q=80';
+  }
+  if (txt.includes('rửa chén') || txt.includes('tẩy rửa')) {
+    return 'https://images.unsplash.com/photo-1585421514738-01798e348b17?auto=format&fit=crop&w=800&q=80';
+  }
+  if (txt.includes('bột giặt') || txt.includes('nước giặt') || txt.includes('hóa mỹ phẩm') || txt.includes('khăn giấy')) {
+    return 'https://images.unsplash.com/photo-1583947215259-38e31be8751f?auto=format&fit=crop&w=800&q=80';
+  }
+  if (txt.includes('cà phê') || txt.includes('coffee')) {
+    return 'https://images.unsplash.com/photo-1559056199-641a0ac8b55e?auto=format&fit=crop&w=800&q=80';
+  }
+  if (txt.includes('trà') || txt.includes('tea')) {
+    return 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=800&q=80';
+  }
+  if (txt.includes('mì') || txt.includes('phở') || txt.includes('bún') || txt.includes('thực phẩm khô') || txt.includes('bánh')) {
+    return 'https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?auto=format&fit=crop&w=800&q=80';
+  }
+  if (txt.includes('khoáng') || txt.includes('điện giải') || txt.includes('ion')) {
+    return 'https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&w=800&q=80';
+  }
+  return 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=800&q=80';
+}
+
 function resolveProductImg(url, name, category, sku) {
-  if (url && String(url).startsWith('data:image/svg+xml;base64,')) return url;
-  return buildFallbackProductSvg(name, category, sku);
+  if (url && (String(url).startsWith('https://') || String(url).startsWith('http://'))) {
+    return url;
+  }
+  return getOnlineProductPhoto(name, category, sku);
 }
 window.resolveProductImg = resolveProductImg;
 window.buildFallbackProductSvg = buildFallbackProductSvg;
