@@ -66,16 +66,39 @@ function useVoiceRecorder({ onTranscript, onError }) {
       const formData = new FormData();
       formData.append("audio", blob, `voice.${extensionOf(mime)}`);
 
-      const res = await apiFetch("/api/ai/transcribe", {
+      console.log('[VOICE CLIENT] Sending FormData:', {
+        hasAudio: formData.has('audio'),
+        blobSize: blob.size,
+        blobType: blob.type,
+        mime: mime,
+      });
+
+      // Direct fetch instead of apiFetch to have full control over headers
+      const token = localStorage.getItem('ecologix_token');
+      const baseURL = window.ECOLOGIX_API_URL || '';
+      
+      const res = await fetch(`${baseURL}/api/ai/transcribe`, {
         method: "POST",
         body: formData,
         signal: controller.signal,
-        // Không set Content-Type, để browser tự set multipart/form-data với boundary
-        headers: undefined,
+        headers: {
+          ...(token && { 'Authorization': `Bearer ${token}` }),
+          // DO NOT set Content-Type - let browser set it with boundary
+        },
       });
 
-      if (res.text?.trim()) {
-        callbacksRef.current.onTranscript(res.text.trim());
+      console.log('[VOICE CLIENT] Response:', res.status, res.statusText);
+
+      if (!res.ok) {
+        const errorText = await res.text();
+        console.error('[VOICE CLIENT] Error response:', errorText);
+        throw new Error(errorText || `HTTP ${res.status}`);
+      }
+
+      const data = await res.json();
+
+      if (data.text?.trim()) {
+        callbacksRef.current.onTranscript(data.text.trim());
       } else {
         callbacksRef.current.onError("Không nghe rõ giọng nói, vui lòng thử lại.");
       }
@@ -83,6 +106,7 @@ function useVoiceRecorder({ onTranscript, onError }) {
       if (!controller.signal.aborted) {
         // Parse error message properly
         const errorMsg = err?.message || err?.detail || String(err);
+        console.error('[VOICE CLIENT] Transcribe error:', errorMsg);
         callbacksRef.current.onError(errorMsg);
       }
     } finally {
