@@ -70,11 +70,13 @@ FRONTEND_INDEX = os.path.join(FRONTEND_DIR, "index.html")
 FRONTEND_ASSETS = os.path.join(FRONTEND_DIR, "assets")
 FRONTEND_COMPONENTS = os.path.join(FRONTEND_DIR, "components")
 FRONTEND_PAGES = os.path.join(FRONTEND_DIR, "pages")
+FRONTEND_HOOKS = os.path.join(FRONTEND_DIR, "hooks")
 
 for mount_path, directory, mount_name in (
     ("/assets", FRONTEND_ASSETS, "assets"),
     ("/components", FRONTEND_COMPONENTS, "components"),
     ("/pages", FRONTEND_PAGES, "pages"),
+    ("/hooks", FRONTEND_HOOKS, "hooks"),
 ):
     if os.path.isdir(directory):
         app.mount(mount_path, StaticFiles(directory=directory), name=mount_name)
