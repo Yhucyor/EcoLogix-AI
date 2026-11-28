@@ -81,7 +81,9 @@ function useVoiceRecorder({ onTranscript, onError }) {
       }
     } catch (err) {
       if (!controller.signal.aborted) {
-        callbacksRef.current.onError(err.message || "Không chuyển được giọng nói thành chữ, vui lòng thử lại.");
+        // Parse error message properly
+        const errorMsg = err?.message || err?.detail || String(err);
+        callbacksRef.current.onError(errorMsg);
       }
     } finally {
       abortRef.current = null;
