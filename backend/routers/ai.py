@@ -36,11 +36,12 @@ class ConversationRenameReq(BaseModel):
     title: str
     user_id: Optional[int] = 1
 
-warnings.filterwarnings("ignore", category=FutureWarning, module="google.generativeai")
-try:
-    import google.generativeai as genai
-except ImportError:
-    genai = None
+with warnings.catch_warnings():
+    warnings.simplefilter("ignore", FutureWarning)
+    try:
+        import google.generativeai as genai
+    except ImportError:
+        genai = None
 
 router = APIRouter(prefix="/api/ai", tags=["Multi-Agent AI"])
 
