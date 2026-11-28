@@ -120,10 +120,13 @@ async def api_transcribe_audio(
         raise HTTPException(status_code=500, detail="Gemini AI package chưa được cài đặt.")
     
     if not GEMINI_API_KEY:
-        raise HTTPException(status_code=500, detail="GEMINI_API_KEY chưa được cấu hình.")
+        raise HTTPException(status_code=500, detail="GEMINI_API_KEY chưa được cấu hình. Vui lòng thêm API key vào file .env")
+    
+    # Debug log
+    print(f"[VOICE] Received audio file: {audio.filename}, content_type: {audio.content_type}, size: {audio.size if hasattr(audio, 'size') else 'unknown'}")
     
     # Kiểm tra file type
-    allowed_types = ["audio/webm", "audio/mp4", "audio/ogg", "audio/mpeg", "audio/wav"]
+    allowed_types = ["audio/webm", "audio/mp4", "audio/ogg", "audio/mpeg", "audio/wav", "audio/x-m4a"]
     if audio.content_type and not any(audio.content_type.startswith(t) for t in allowed_types):
         raise HTTPException(status_code=400, detail=f"Định dạng audio không được hỗ trợ: {audio.content_type}")
     
@@ -131,8 +134,12 @@ async def api_transcribe_audio(
         # Lưu file tạm thời
         with tempfile.NamedTemporaryFile(delete=False, suffix=os.path.splitext(audio.filename or "audio.webm")[1]) as temp_file:
             content = await audio.read()
+            if len(content) == 0:
+                raise HTTPException(status_code=400, detail="File audio rỗng")
             temp_file.write(content)
             temp_path = temp_file.name
+        
+        print(f"[VOICE] Saved temp file: {temp_path}, size: {len(content)} bytes")
         
         try:
             # Sử dụng Gemini để transcribe (suppress deprecation warning)
@@ -141,14 +148,18 @@ async def api_transcribe_audio(
                 genai.configure(api_key=GEMINI_API_KEY)
                 
                 # Upload file to Gemini
+                print(f"[VOICE] Uploading to Gemini...")
                 uploaded_file = genai.upload_file(temp_path)
                 
                 # Tạo model và yêu cầu transcribe
                 model = genai.GenerativeModel("gemini-1.5-flash")
                 prompt = "Please transcribe this audio to text. Return ONLY the transcribed text in Vietnamese, without any additional explanation or formatting."
                 
+                print(f"[VOICE] Transcribing...")
                 response = model.generate_content([prompt, uploaded_file])
                 text = response.text.strip()
+                
+                print(f"[VOICE] Transcription result: {text[:100]}...")
                 
                 # Xóa file sau khi upload
                 genai.delete_file(uploaded_file.name)
@@ -159,6 +170,10 @@ async def api_transcribe_audio(
             # Xóa file tạm
             if os.path.exists(temp_path):
                 os.unlink(temp_path)
+                print(f"[VOICE] Cleaned up temp file")
     
+    except HTTPException:
+        raise
     except Exception as e:
+        print(f"[VOICE] Error: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Lỗi khi chuyển đổi giọng nói: {str(e)}")
