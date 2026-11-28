@@ -41,20 +41,36 @@ const API_BASE_URL = window.ECOLOGIX_API_URL || '';
 
 async function apiFetch(url, options = {}) {
   const token = getAuthToken();
+  
+  // Không set Content-Type cho FormData (browser tự động set với boundary)
   const headers = {
-    'Content-Type': 'application/json',
+    ...(!(options.body instanceof FormData) && { 'Content-Type': 'application/json' }),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(options.headers || {}),
   };
+  
+  // Remove undefined headers
+  Object.keys(headers).forEach(key => {
+    if (headers[key] === undefined) delete headers[key];
+  });
+  
   const fullUrl = url.startsWith('http') ? url : `${API_BASE_URL}${url}`;
   const res = await fetch(fullUrl, { ...options, headers });
-  const data = await res.json().catch(() => ({}));
+  
+  const contentType = res.headers.get('content-type');
+  const data = contentType?.includes('application/json') 
+    ? await res.json().catch(() => ({}))
+    : await res.text().catch(() => '');
+  
   if (res.status === 401 && !url.startsWith('/api/auth/login')) {
     window.dispatchEvent(new CustomEvent('ecologix:unauthorized'));
   }
+  
   if (!res.ok) {
-    throw new Error(data.detail || data.message || `Lỗi kết nối (${res.status})`);
+    const errorMsg = data.detail || data.message || data || `Lỗi kết nối (${res.status})`;
+    throw new Error(errorMsg);
   }
+  
   return data;
 }
 
