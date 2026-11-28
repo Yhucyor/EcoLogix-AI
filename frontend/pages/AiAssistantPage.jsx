@@ -190,7 +190,7 @@ function AiAssistantView({ user, preloadedPrompt, clearPreloaded, onNavigate, sh
   };
 
   // Voice recorder hook (Hybrid Web Speech API vi-VN + Backend Gemini fallback)
-  const useVoiceHook = window.useVoiceRecorder || (() => ({ supported: false, state: 'idle', start: () => {}, stop: () => {}, cancel: () => {} }));
+  const useVoiceHook = window.useVoiceRecorder || (() => ({ supported: false, state: 'idle', start: () => { }, stop: () => { }, cancel: () => { } }));
   const voice = useVoiceHook({
     onTranscript: (text) => {
       setVoiceError(null);
@@ -402,7 +402,7 @@ function AiAssistantView({ user, preloadedPrompt, clearPreloaded, onNavigate, sh
           </div>
 
           <div className="pt-3 mt-2 border-t border-sky-100 text-[11px] text-slate-500 flex items-center justify-between">
-            <span>💾 Tự động lưu SQLite</span>
+            <span>💾 Tự động lưu TiDB Cloud</span>
             <span className="font-mono text-[10px] bg-emerald-50 text-brand-700 px-2 py-0.5 rounded-full font-bold">
               Thread #{activeConv?.id || 1}
             </span>
