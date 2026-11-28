@@ -1,14 +1,13 @@
 """
 EcoLogix AI - Multi-Agent AI Assistant & Proposal Decision Routes
 Cung cấp API Chat tương tác có State (LangGraph) và quy trình phê duyệt Human-in-the-Loop.
-Hỗ trợ Voice-to-Text (Whisper API).
+Hỗ trợ Voice-to-Text (Gemini AI).
 """
 from typing import Dict, Any, Optional
 import os
 import tempfile
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from pydantic import BaseModel
-import google.generativeai as genai
 
 from backend.dependencies import get_current_user
 from backend.agents.schemas import ChatRequest, ProposalDecisionReq
@@ -19,6 +18,14 @@ from backend.services.ai_service import (
 )
 from backend.services.proposal_service import decide_proposal, get_proposal_by_id
 from backend.config import GEMINI_API_KEY
+
+# Import Gemini with warning suppression
+import warnings
+warnings.filterwarnings("ignore", category=FutureWarning, module="google.generativeai")
+try:
+    import google.generativeai as genai
+except ImportError:
+    genai = None
 
 router = APIRouter(prefix="/api/ai", tags=["Multi-Agent AI"])
 
@@ -109,6 +116,9 @@ async def api_transcribe_audio(
     Voice-to-Text endpoint using Gemini AI
     Accepts audio file (webm, mp4, ogg) and returns transcribed text
     """
+    if not genai:
+        raise HTTPException(status_code=500, detail="Gemini AI package chưa được cài đặt.")
+    
     if not GEMINI_API_KEY:
         raise HTTPException(status_code=500, detail="GEMINI_API_KEY chưa được cấu hình.")
     
@@ -125,21 +135,23 @@ async def api_transcribe_audio(
             temp_path = temp_file.name
         
         try:
-            # Sử dụng Gemini để transcribe
-            genai.configure(api_key=GEMINI_API_KEY)
-            
-            # Upload file to Gemini
-            uploaded_file = genai.upload_file(temp_path)
-            
-            # Tạo model và yêu cầu transcribe
-            model = genai.GenerativeModel("gemini-1.5-flash")
-            prompt = "Please transcribe this audio to text. Return ONLY the transcribed text in Vietnamese, without any additional explanation or formatting."
-            
-            response = model.generate_content([prompt, uploaded_file])
-            text = response.text.strip()
-            
-            # Xóa file sau khi upload
-            genai.delete_file(uploaded_file.name)
+            # Sử dụng Gemini để transcribe (suppress deprecation warning)
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", FutureWarning)
+                genai.configure(api_key=GEMINI_API_KEY)
+                
+                # Upload file to Gemini
+                uploaded_file = genai.upload_file(temp_path)
+                
+                # Tạo model và yêu cầu transcribe
+                model = genai.GenerativeModel("gemini-1.5-flash")
+                prompt = "Please transcribe this audio to text. Return ONLY the transcribed text in Vietnamese, without any additional explanation or formatting."
+                
+                response = model.generate_content([prompt, uploaded_file])
+                text = response.text.strip()
+                
+                # Xóa file sau khi upload
+                genai.delete_file(uploaded_file.name)
             
             return {"text": text, "ok": True}
             
