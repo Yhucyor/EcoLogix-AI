@@ -1,5 +1,48 @@
 const { useState, useEffect, useRef, useMemo } = React;
 
+function buildFallbackProductSvg(name = '', category = '', sku = '') {
+  const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const txt = `${name} ${category} ${sku}`.toLowerCase();
+  let bg1 = '#059669', bg2 = '#0284c7', title = 'ĐỒ UỐNG & GIẢI KHÁT';
+  if (txt.includes('tương ớt') || txt.includes('nước chấm') || txt.includes('gia vị')) {
+    bg1 = '#dc2626'; bg2 = '#f97316'; title = 'GIA VỊ & NƯỚC CHẤM';
+  } else if (txt.includes('dầu')) {
+    bg1 = '#d97706'; bg2 = '#eab308'; title = 'DẦU ĂN THỰC VẬT';
+  } else if (txt.includes('gạo') || txt.includes('lương thực')) {
+    bg1 = '#059669'; bg2 = '#0d9488'; title = 'GẠO THƠM SINH THÁI';
+  } else if (txt.includes('sữa') || txt.includes('dinh dưỡng')) {
+    bg1 = '#0284c7'; bg2 = '#2563eb'; title = 'SỮA & DINH DƯỠNG';
+  } else if (txt.includes('cà phê') || txt.includes('trà')) {
+    bg1 = '#78350f'; bg2 = '#d97706'; title = 'CÀ PHÊ & TRÀ XANH';
+  } else if (txt.includes('rửa chén') || txt.includes('bột giặt') || txt.includes('hóa mỹ phẩm')) {
+    bg1 = '#0891b2'; bg2 = '#0284c7'; title = 'HÓA MỸ PHẨM SINH HỌC';
+  } else if (txt.includes('mì') || txt.includes('thực phẩm khô') || txt.includes('bánh')) {
+    bg1 = '#ea580c'; bg2 = '#d97706'; title = 'THỰC PHẨM KHÔ & MÌ';
+  }
+  const sub = (name || sku || 'EcoLogix FMCG').slice(0, 34);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220" width="360" height="220">` +
+    `<defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs>` +
+    `<rect width="360" height="220" rx="20" fill="url(#g)"/>` +
+    `<circle cx="305" cy="42" r="65" fill="#ffffff" fill-opacity="0.14"/>` +
+    `<rect x="96" y="54" width="76" height="68" rx="10" fill="#fde68a" stroke="#ffffff" stroke-width="2"/>` +
+    `<rect x="122" y="54" width="18" height="24" fill="#fef3c7"/>` +
+    `<rect x="184" y="34" width="54" height="88" rx="12" fill="#ffffff"/>` +
+    `<rect x="192" y="56" width="38" height="44" rx="7" fill="${bg1}"/>` +
+    `<circle cx="211" cy="78" r="9" fill="#ffffff"/>` +
+    `<rect x="18" y="152" width="324" height="52" rx="14" fill="#ffffff" fill-opacity="0.95"/>` +
+    `<text x="180" y="174" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="14" fill="#0f172a">${esc(title)}</text>` +
+    `<text x="180" y="193" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="11.5" fill="#059669">${esc(sub)}</text>` +
+    `</svg>`;
+  return 'data:image/svg+xml;base64,' + window.btoa(unescape(encodeURIComponent(svg)));
+}
+
+function resolveProductImg(url, name, category, sku) {
+  if (url && String(url).startsWith('data:image/svg+xml;base64,')) return url;
+  return buildFallbackProductSvg(name, category, sku);
+}
+window.resolveProductImg = resolveProductImg;
+window.buildFallbackProductSvg = buildFallbackProductSvg;
+
 function WarehouseMap({ address, onLocationChange }) {
   const [position, setPosition] = useState(null);
   const [error, setError] = useState(null);
@@ -242,7 +285,12 @@ function InventoryView({ showToast, onRefreshHeader }) {
                   <div key={cand.candidate_sku} className="rounded-3xl border border-sky-100 hover:border-emerald-300 bg-gradient-to-b from-white to-sky-50/40 p-4 flex flex-col justify-between gap-3.5 shadow-sm hover:shadow-md transition">
                     <div className="space-y-3">
                       <div className="relative rounded-2xl overflow-hidden border border-sky-100 bg-slate-100 h-40">
-                        <img src={cand.image_url} alt={cand.name} className="w-full h-full object-cover" />
+                        <img
+                          src={resolveProductImg(cand.image_url, cand.name, cand.category, cand.candidate_sku)}
+                          onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = buildFallbackProductSvg(cand.name, cand.category, cand.candidate_sku); }}
+                          alt={cand.name}
+                          className="w-full h-full object-cover"
+                        />
                         <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-slate-900/80 text-white font-mono font-bold text-[10px]">
                           {cand.candidate_sku} · {cand.category}
                         </span>
@@ -353,7 +401,12 @@ function InventoryView({ showToast, onRefreshHeader }) {
                     return (
                       <tr key={r.id} className="border-t border-border-light hover:bg-slate-50">
                         <td className="p-2.5">
-                          {r.image_url && <img src={r.image_url} alt={r.product_name} className="w-12 h-9 rounded-lg object-cover border border-sky-100" />}
+                          <img
+                            src={resolveProductImg(r.image_url, r.product_name, r.category, r.sku)}
+                            onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = buildFallbackProductSvg(r.product_name, r.category, r.sku); }}
+                            alt={r.product_name}
+                            className="w-14 h-10 rounded-lg object-cover border border-sky-100"
+                          />
                         </td>
                         <td className="p-3 font-medium">{r.warehouse_name}</td>
                         <td className="p-3 font-mono font-bold text-brand-700">{r.sku}</td>
@@ -514,7 +567,12 @@ function InventorySkuPanel({ products, skuForm, setSkuForm, onAddSku, onDeleteSk
               {products.map((p) => (
                 <tr key={p.id} className="border-t border-sky-100/80 hover:bg-emerald-50/30 transition">
                   <td className="p-2">
-                    {p.image_url && <img src={p.image_url} alt={p.name} className="w-12 h-9 rounded-lg object-cover border border-sky-100" />}
+                    <img
+                      src={resolveProductImg(p.image_url, p.name, p.category, p.sku)}
+                      onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = buildFallbackProductSvg(p.name, p.category, p.sku); }}
+                      alt={p.name}
+                      className="w-14 h-10 rounded-lg object-cover border border-sky-100"
+                    />
                   </td>
                   <td className="p-2.5 font-mono font-bold text-brand-700">{p.sku}</td>
                   <td className="p-2.5 font-semibold">{p.name}</td>

@@ -235,13 +235,12 @@ function OrdersView({ user, showToast, onRefreshHeader }) {
                 customerRecommendations.items.length === 0 ? <p>Chưa có đề xuất cho khách hàng này.</p> :
                 customerRecommendations.items.map((item) => (
                   <div key={item.product_id} className="rounded-xl border border-emerald-200 bg-white p-2.5 flex gap-3 items-start shadow-sm">
-                    {item.image_url && (
-                      <img
-                        src={item.image_url}
-                        alt={item.name}
-                        className="w-16 h-14 rounded-lg object-cover border border-sky-100 shrink-0 bg-slate-50"
-                      />
-                    )}
+                    <img
+                      src={window.resolveProductImg ? window.resolveProductImg(item.image_url, item.name, item.category, item.sku) : item.image_url}
+                      onError={(e) => { if (window.buildFallbackProductSvg) { e.currentTarget.onerror = null; e.currentTarget.src = window.buildFallbackProductSvg(item.name, item.category, item.sku); } }}
+                      alt={item.name}
+                      className="w-16 h-14 rounded-lg object-cover border border-sky-100 shrink-0 bg-slate-50"
+                    />
                     <div className="flex-1 min-w-0 space-y-1">
                       <p className="font-bold text-slate-800 truncate">{item.sku} · {item.name}</p>
                       <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
@@ -292,9 +291,12 @@ function OrdersView({ user, showToast, onRefreshHeader }) {
                 <div className="grid grid-cols-1 gap-2">
                   {crossSell.items.map((item) => (
                     <div key={item.product_id} className="flex items-center gap-2.5 rounded-xl border border-sky-200 bg-sky-50/60 p-2">
-                      {item.image_url && (
-                        <img src={item.image_url} alt={item.name} className="w-12 h-10 rounded-lg object-cover border border-sky-100 shrink-0" />
-                      )}
+                      <img
+                        src={window.resolveProductImg ? window.resolveProductImg(item.image_url, item.name, item.category, item.sku) : item.image_url}
+                        onError={(e) => { if (window.buildFallbackProductSvg) { e.currentTarget.onerror = null; e.currentTarget.src = window.buildFallbackProductSvg(item.name, item.category, item.sku); } }}
+                        alt={item.name}
+                        className="w-12 h-10 rounded-lg object-cover border border-sky-100 shrink-0"
+                      />
                       <div className="flex-1 min-w-0">
                         <div className="font-bold text-sky-950 truncate">{item.sku} · {item.name}</div>
                         <div className="text-[11px] text-sky-800">{item.confidence_pct}% đặt kèm · Gợi ý {item.suggested_quantity} {item.unit}</div>
@@ -371,7 +373,8 @@ function OrdersView({ user, showToast, onRefreshHeader }) {
                 <div className="space-y-3">
                   <div className="relative rounded-xl overflow-hidden border border-sky-100 bg-slate-100 h-36">
                     <img
-                      src={cand.image_url}
+                      src={window.resolveProductImg ? window.resolveProductImg(cand.image_url, cand.name, cand.category, cand.candidate_sku) : cand.image_url}
+                      onError={(e) => { if (window.buildFallbackProductSvg) { e.currentTarget.onerror = null; e.currentTarget.src = window.buildFallbackProductSvg(cand.name, cand.category, cand.candidate_sku); } }}
                       alt={cand.name}
                       className="w-full h-full object-cover"
                     />

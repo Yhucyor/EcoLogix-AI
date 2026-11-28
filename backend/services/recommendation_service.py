@@ -1,8 +1,9 @@
 """Calculate reorder, regional, basket, and new product import recommendations from scoped historical data."""
+import base64
 from collections import defaultdict
 from datetime import date, datetime, timezone
+import html
 from statistics import mean
-from urllib.parse import quote
 
 from backend.database.connection import execute_insert, execute_query, execute_update, rows_to_dicts
 from backend.utils.helpers import create_notification, log_activity
@@ -18,92 +19,121 @@ HISTORY = """
 
 
 def _build_product_svg_data_uri(title: str, subtitle: str, bg1: str, bg2: str, icon_svg: str) -> str:
+    safe_title = html.escape(str(title or ""), quote=True)
+    safe_subtitle = html.escape(str(subtitle or ""), quote=True)
     svg = (
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180">'
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220" width="360" height="220">'
         f'<defs>'
-        f'<linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">'
+        f'<linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">'
         f'<stop offset="0%" stop-color="{bg1}"/>'
         f'<stop offset="100%" stop-color="{bg2}"/>'
         f'</linearGradient>'
+        f'<linearGradient id="boxGrad" x1="0%" y1="0%" x2="100%" y2="100%">'
+        f'<stop offset="0%" stop-color="#fde68a"/>'
+        f'<stop offset="100%" stop-color="#d97706"/>'
+        f'</linearGradient>'
         f'</defs>'
-        f'<rect width="240" height="180" rx="22" fill="url(#g)"/>'
-        f'<circle cx="195" cy="36" r="46" fill="rgba(255,255,255,0.14)"/>'
-        f'<circle cx="38" cy="152" r="52" fill="rgba(255,255,255,0.10)"/>'
-        f'<g transform="translate(82, 22)">{icon_svg}</g>'
-        f'<rect x="14" y="118" width="212" height="48" rx="12" fill="rgba(255,255,255,0.92)"/>'
-        f'<text x="120" y="138" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="13" fill="#0f172a">{title}</text>'
-        f'<text x="120" y="156" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="600" font-size="10.5" fill="#059669">{subtitle}</text>'
+        f'<rect width="360" height="220" rx="20" fill="url(#bg)"/>'
+        f'<circle cx="305" cy="42" r="68" fill="#ffffff" fill-opacity="0.12"/>'
+        f'<circle cx="48" cy="185" r="74" fill="#ffffff" fill-opacity="0.10"/>'
+        f'<ellipse cx="180" cy="142" rx="95" ry="14" fill="#000000" fill-opacity="0.18"/>'
+        f'<g transform="translate(86, 28)">'
+        f'<rect x="6" y="38" width="74" height="62" rx="8" fill="url(#boxGrad)" stroke="#ffffff" stroke-width="2" stroke-opacity="0.7"/>'
+        f'<path d="M6 54 H80" stroke="#92400e" stroke-width="2" stroke-opacity="0.45"/>'
+        f'<rect x="28" y="38" width="14" height="22" fill="#fef3c7" fill-opacity="0.75"/>'
+        f'<rect x="16" y="72" width="32" height="16" rx="3" fill="#ffffff" fill-opacity="0.88"/>'
+        f'<path d="M20 77 H44 M20 83 H36" stroke="#475569" stroke-width="2" stroke-linecap="round"/>'
+        f'</g>'
+        f'<g transform="translate(152, 18)">{icon_svg}</g>'
+        f'<rect x="18" y="154" width="324" height="52" rx="14" fill="#ffffff" fill-opacity="0.95"/>'
+        f'<text x="180" y="176" text-anchor="middle" font-family="Plus Jakarta Sans,Inter,Arial,sans-serif" font-weight="800" font-size="14" fill="#0f172a">{safe_title}</text>'
+        f'<text x="180" y="195" text-anchor="middle" font-family="Plus Jakarta Sans,Inter,Arial,sans-serif" font-weight="700" font-size="11.5" fill="#059669">{safe_subtitle}</text>'
         f'</svg>'
     )
-    return "data:image/svg+xml;utf8," + quote(svg)
+    b64 = base64.b64encode(svg.encode("utf-8")).decode("ascii")
+    return f"data:image/svg+xml;base64,{b64}"
 
 
 def get_product_overview_image(name: str = "", category: str = "", sku: str = "") -> str:
-    """Trả về ảnh tổng quát trực quan (SVG minh họa sắc nét theo nhóm sản phẩm) cho mọi SKU."""
+    """Trả về ảnh tổng quát trực quan (Base64 SVG XML hợp lệ 100%) theo sản phẩm."""
     text = f"{name} {category} {sku}".lower()
+    display_label = (name.strip()[:34] + ("..." if len(name.strip()) > 34 else "")) if name and name.strip() else "SẢN PHẨM FMCG"
     if any(k in text for k in ("tương ớt", "nước chấm", "nước tương", "gia vị", "muối", "sốt")):
         icon = (
-            '<rect x="24" y="24" width="28" height="58" rx="8" fill="#ffffff" opacity="0.95"/>'
-            '<path d="M30 10 H46 L49 24 H27 Z" fill="#fef08a"/>'
-            '<rect x="28" y="42" width="20" height="24" rx="4" fill="#ef4444"/>'
-            '<circle cx="38" cy="54" r="5" fill="#fef08a"/>'
+            '<rect x="18" y="32" width="34" height="76" rx="10" fill="#ffffff"/>'
+            '<path d="M25 14 H45 L49 32 H21 Z" fill="#fde047"/>'
+            '<rect x="27" y="6" width="16" height="9" rx="3" fill="#dc2626"/>'
+            '<rect x="22" y="50" width="26" height="36" rx="6" fill="#ef4444"/>'
+            '<circle cx="35" cy="68" r="7" fill="#fef08a"/>'
+            '<rect x="58" y="42" width="30" height="66" rx="9" fill="#fff7ed"/>'
+            '<rect x="64" y="26" width="18" height="16" rx="4" fill="#ea580c"/>'
+            '<rect x="62" y="60" width="22" height="30" rx="5" fill="#c2410c"/>'
         )
-        return _build_product_svg_data_uri("GIA VỊ & NƯỚC CHẤM", "FMCG Condiments", "#dc2626", "#f97316", icon)
+        return _build_product_svg_data_uri("GIA VỊ & NƯỚC CHẤM ĐÓNG THÙNG", display_label, "#dc2626", "#f97316", icon)
     if any(k in text for k in ("dầu ăn", "dầu thực vật", "dầu đậu nành", "dầu")):
         icon = (
-            '<rect x="20" y="22" width="36" height="60" rx="10" fill="#fef08a" opacity="0.95"/>'
-            '<rect x="31" y="8" width="14" height="14" rx="4" fill="#ca8a04"/>'
-            '<path d="M38 36 C46 48 46 58 38 64 C30 58 30 48 38 36 Z" fill="#f59e0b"/>'
+            '<rect x="18" y="28" width="46" height="80" rx="14" fill="#fef08a"/>'
+            '<rect x="31" y="12" width="20" height="16" rx="5" fill="#ca8a04"/>'
+            '<path d="M64 42 H74 A10 10 0 0 1 74 68 H64" stroke="#fef08a" stroke-width="6" fill="none"/>'
+            '<rect x="25" y="48" width="32" height="40" rx="8" fill="#f59e0b"/>'
+            '<path d="M41 55 C48 65 48 75 41 81 C34 75 34 65 41 55 Z" fill="#fef9c3"/>'
         )
-        return _build_product_svg_data_uri("DẦU ĂN THỰC VẬT", "Cooking Oil Pack", "#eab308", "#ca8a04", icon)
+        return _build_product_svg_data_uri("DẦU ĂN THỰC VẬT CAO CẤP", display_label, "#d97706", "#eab308", icon)
     if any(k in text for k in ("gạo", "st25", "lương thực", "ngũ cốc", "nếp")):
         icon = (
-            '<rect x="16" y="18" width="44" height="64" rx="10" fill="#ffffff" opacity="0.95"/>'
-            '<path d="M24 18 Q38 10 52 18" stroke="#16a34a" stroke-width="4" fill="none"/>'
-            '<ellipse cx="38" cy="48" rx="12" ry="16" fill="#86efac"/>'
-            '<path d="M38 35 V62" stroke="#15803d" stroke-width="2.5"/>'
+            '<rect x="14" y="22" width="60" height="86" rx="14" fill="#ffffff"/>'
+            '<path d="M22 22 Q44 10 66 22" stroke="#16a34a" stroke-width="5" fill="none"/>'
+            '<rect x="22" y="38" width="44" height="50" rx="10" fill="#dcfce7"/>'
+            '<ellipse cx="44" cy="63" rx="14" ry="18" fill="#22c55e"/>'
+            '<path d="M44 48 V78" stroke="#ffffff" stroke-width="3"/>'
         )
-        return _build_product_svg_data_uri("GẠO THƠM SINH THÁI", "Premium Rice ST25", "#16a34a", "#0d9488", icon)
+        return _build_product_svg_data_uri("GẠO THƠM SINH THÁI ST25", display_label, "#059669", "#0d9488", icon)
     if any(k in text for k in ("sữa", "dinh dưỡng", "sữa hạt", "sữa tươi", "dairy")):
         icon = (
-            '<rect x="20" y="20" width="36" height="62" rx="8" fill="#ffffff" opacity="0.95"/>'
-            '<polygon points="20,20 38,8 56,20" fill="#bae6fd"/>'
-            '<rect x="25" y="38" width="26" height="24" rx="5" fill="#0284c7"/>'
-            '<circle cx="38" cy="50" r="6" fill="#ffffff"/>'
+            '<rect x="16" y="28" width="44" height="80" rx="9" fill="#ffffff"/>'
+            '<polygon points="16,28 38,12 60,28" fill="#bae6fd"/>'
+            '<rect x="22" y="46" width="32" height="38" rx="7" fill="#0284c7"/>'
+            '<circle cx="38" cy="65" r="9" fill="#ffffff"/>'
+            '<rect x="66" y="44" width="34" height="64" rx="7" fill="#f0f9ff"/>'
+            '<rect x="71" y="58" width="24" height="30" rx="5" fill="#38bdf8"/>'
         )
-        return _build_product_svg_data_uri("SỮA & DINH DƯỠNG", "Organic Dairy & Nut Milk", "#0284c7", "#2563eb", icon)
+        return _build_product_svg_data_uri("SỮA & DINH DƯỠNG ORGANIC", display_label, "#0284c7", "#2563eb", icon)
     if any(k in text for k in ("cà phê", "coffee", "trà", "tea")):
         icon = (
-            '<rect x="18" y="24" width="38" height="54" rx="9" fill="#ffffff" opacity="0.95"/>'
-            '<path d="M56 36 H64 A8 8 0 0 1 64 54 H56" stroke="#ffffff" stroke-width="4" fill="none"/>'
-            '<ellipse cx="37" cy="50" rx="11" ry="14" fill="#78350f"/>'
-            '<path d="M37 36 Q42 50 37 64" stroke="#fef3c7" stroke-width="2" fill="none"/>'
+            '<rect x="14" y="26" width="52" height="82" rx="12" fill="#fffbeb"/>'
+            '<rect x="20" y="42" width="40" height="48" rx="8" fill="#78350f"/>'
+            '<ellipse cx="40" cy="66" rx="11" ry="14" fill="#d97706"/>'
+            '<path d="M40 54 Q45 66 40 78" stroke="#fffbeb" stroke-width="2.5" fill="none"/>'
+            '<rect x="72" y="52" width="28" height="56" rx="8" fill="#fde68a"/>'
         )
-        return _build_product_svg_data_uri("CÀ PHÊ & TRÀ XANH", "Roasted Coffee & Tea", "#78350f", "#b45309", icon)
+        return _build_product_svg_data_uri("CÀ PHÊ RANG XAY & TRÀ", display_label, "#78350f", "#d97706", icon)
     if any(k in text for k in ("bột giặt", "nước giặt", "rửa chén", "hóa mỹ phẩm", "tẩy rửa", "khăn giấy", "giấy")):
         icon = (
-            '<rect x="18" y="22" width="40" height="60" rx="10" fill="#ffffff" opacity="0.95"/>'
-            '<rect x="28" y="10" width="16" height="12" rx="3" fill="#38bdf8"/>'
-            '<circle cx="38" cy="52" r="14" fill="#06b6d4"/>'
-            '<circle cx="48" cy="36" r="5" fill="#67e8f9"/>'
+            '<rect x="16" y="26" width="52" height="82" rx="14" fill="#ffffff"/>'
+            '<rect x="30" y="10" width="22" height="16" rx="4" fill="#38bdf8"/>'
+            '<path d="M68 42 H78 A10 10 0 0 1 78 68 H68" stroke="#ffffff" stroke-width="6" fill="none"/>'
+            '<circle cx="42" cy="68" r="18" fill="#06b6d4"/>'
+            '<circle cx="54" cy="46" r="6" fill="#67e8f9"/>'
         )
-        return _build_product_svg_data_uri("HÓA MỸ PHẨM SINH HỌC", "Eco Home & Personal Care", "#0891b2", "#0284c7", icon)
+        return _build_product_svg_data_uri("HÓA MỸ PHẨM SINH HỌC XANH", display_label, "#0891b2", "#0284c7", icon)
     if any(k in text for k in ("mì", "phở", "bún", "miến", "bánh", "thực phẩm khô", "snack")):
         icon = (
-            '<rect x="14" y="22" width="48" height="58" rx="10" fill="#ffffff" opacity="0.95"/>'
-            '<path d="M22 42 Q30 34 38 42 T54 42" stroke="#ea580c" stroke-width="3.5" fill="none"/>'
-            '<path d="M22 52 Q30 44 38 52 T54 52" stroke="#f97316" stroke-width="3.5" fill="none"/>'
-            '<path d="M22 62 Q30 54 38 62 T54 62" stroke="#fb923c" stroke-width="3.5" fill="none"/>'
+            '<rect x="12" y="28" width="66" height="80" rx="12" fill="#ffffff"/>'
+            '<rect x="18" y="36" width="54" height="64" rx="9" fill="#ffedd5"/>'
+            '<path d="M24 54 Q34 44 45 54 T66 54" stroke="#ea580c" stroke-width="4" fill="none"/>'
+            '<path d="M24 68 Q34 58 45 68 T66 68" stroke="#f97316" stroke-width="4" fill="none"/>'
+            '<path d="M24 82 Q34 72 45 82 T66 82" stroke="#fb923c" stroke-width="4" fill="none"/>'
         )
-        return _build_product_svg_data_uri("THỰC PHẨM KHÔ & MÌ", "Dry Food & Noodles", "#ea580c", "#d97706", icon)
-    # Default: Đồ uống / Nước giải khát / Nước khoáng
+        return _build_product_svg_data_uri("THỰC PHẨM KHÔ & MÌ ĐÓNG THÙNG", display_label, "#ea580c", "#d97706", icon)
     icon = (
-        '<rect x="22" y="18" width="32" height="64" rx="9" fill="#ffffff" opacity="0.95"/>'
-        '<rect x="26" y="12" width="24" height="6" rx="3" fill="#a7f3d0"/>'
-        '<rect x="25" y="36" width="26" height="26" rx="5" fill="#10b981"/>'
-        '<circle cx="38" cy="49" r="6" fill="#ffffff"/>'
+        '<rect x="16" y="26" width="38" height="82" rx="10" fill="#ffffff"/>'
+        '<rect x="21" y="18" width="28" height="8" rx="4" fill="#a7f3d0"/>'
+        '<rect x="20" y="46" width="30" height="40" rx="6" fill="#10b981"/>'
+        '<circle cx="35" cy="66" r="8" fill="#ffffff"/>'
+        '<rect x="60" y="36" width="34" height="72" rx="9" fill="#ecfdf5"/>'
+        '<rect x="64" y="54" width="26" height="34" rx="5" fill="#059669"/>'
     )
-    return _build_product_svg_data_uri("ĐỒ UỐNG & GIẢI KHÁT", "Beverage Carton 24x", "#059669", "#0284c7", icon)
+    return _build_product_svg_data_uri("ĐỒ UỐNG & NƯỚC GIẢI KHÁT", display_label, "#059669", "#0284c7", icon)
 
 
 # Danh mục hàng hóa mới tiềm năng dùng để đối chiếu với lịch sử bán hàng & tồn kho của doanh nghiệp
