@@ -53,6 +53,7 @@ def update_warehouse(warehouse_id: int, name: str, address: str, capacity_m3: fl
 
 
 def get_all_products(company_id: Optional[int] = None) -> list:
+    from backend.services.recommendation_service import get_product_overview_image
     query = """
     SELECT p.*, COALESCE(SUM(i.quantity), 0) as total_stock,
            COALESCE(SUM(i.safety_stock), 0) as total_safety
@@ -62,10 +63,14 @@ def get_all_products(company_id: Optional[int] = None) -> list:
     GROUP BY p.id
     ORDER BY p.id ASC;
     """
-    return rows_to_dicts(execute_query(query, (company_id, company_id)))
+    items = rows_to_dicts(execute_query(query, (company_id, company_id)))
+    for it in items:
+        it["image_url"] = get_product_overview_image(it.get("name", ""), it.get("category", ""), it.get("sku", ""))
+    return items
 
 
 def get_inventory_status(company_id: Optional[int] = None, warehouse_id: Optional[int] = None, search: str = "") -> list:
+    from backend.services.recommendation_service import get_product_overview_image
     query = """
     SELECT i.*, p.sku, p.name as product_name, p.category, p.unit, p.unit_price, p.weight_kg,
            w.name as warehouse_name, w.code as warehouse_code
@@ -86,7 +91,10 @@ def get_inventory_status(company_id: Optional[int] = None, warehouse_id: Optiona
         query += " AND (p.sku LIKE ? OR p.name LIKE ? OR w.name LIKE ?)"
         params.extend([kw, kw, kw])
     query += " ORDER BY (i.quantity - i.safety_stock) ASC;"
-    return rows_to_dicts(execute_query(query, tuple(params)))
+    items = rows_to_dicts(execute_query(query, tuple(params)))
+    for it in items:
+        it["image_url"] = get_product_overview_image(it.get("product_name", ""), it.get("category", ""), it.get("sku", ""))
+    return items
 
 
 def add_product(company_id: int, sku: str, name: str, category: str, unit: str, unit_price: float, weight_kg: float, min_stock: int, max_stock: int, user_id: int = 1) -> Tuple[bool, str]:

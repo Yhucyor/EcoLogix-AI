@@ -12,8 +12,63 @@ function OrdersView({ user, showToast, onRefreshHeader }) {
 
   const [customerRecommendations, setCustomerRecommendations] = useState(null);
   const [crossSell, setCrossSell] = useState(null);
+  const [newImportsData, setNewImportsData] = useState(null);
+  const [importingSku, setImportingSku] = useState(null);
   const { customer_id: customerId, product_id: productId } = newOrder;
   const canApply = ['Admin', 'Manager', 'Dispatcher'].includes(user?.role);
+
+  const loadNewImportRecommendations = async () => {
+    try {
+      const res = await apiFetch('/api/recommendations/new-imports');
+      setNewImportsData(res);
+    } catch (err) {
+      setNewImportsData({ summary: {}, recommendations: [], error: err.message });
+    }
+  };
+
+  useEffect(() => {
+    loadNewImportRecommendations();
+  }, []);
+
+  const handleImportNewProduct = async (cand) => {
+    if (!canApply || importingSku) return;
+    setImportingSku(cand.candidate_sku);
+    try {
+      const targetWhId = newOrder.warehouse_id || cand.recommended_warehouse_id || data?.warehouses?.[0]?.id || null;
+      const res = await apiFetch('/api/recommendations/new-imports/import', {
+        method: 'POST',
+        body: JSON.stringify({
+          sku: cand.candidate_sku,
+          name: cand.name,
+          category: cand.category,
+          unit: cand.unit,
+          unit_price: cand.unit_price,
+          weight_kg: cand.weight_kg,
+          min_stock: cand.min_stock,
+          max_stock: cand.max_stock,
+          initial_quantity: cand.suggested_import_qty,
+          warehouse_id: targetWhId ? Number(targetWhId) : null,
+          confidence_score: cand.confidence_score,
+        }),
+      });
+      showToast(res.message);
+      await load();
+      await loadNewImportRecommendations();
+      if (res.imported_product?.product_id) {
+        setNewOrder((prev) => ({
+          ...prev,
+          product_id: res.imported_product.product_id,
+          warehouse_id: res.imported_product.warehouse_id || prev.warehouse_id,
+          quantity: Math.min(20, res.imported_product.initial_quantity || 10),
+        }));
+      }
+      if (typeof onRefreshHeader === 'function') onRefreshHeader();
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      setImportingSku(null);
+    }
+  };
 
   useEffect(() => {
     if (!customerId) return;
@@ -170,24 +225,52 @@ function OrdersView({ user, showToast, onRefreshHeader }) {
             {data.customers.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.district})</option>)}
           </select>
           {customerId && (
-            <section className="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3" aria-live="polite">
-              <h5 className="font-bold text-brand-700">AI Đề xuất Hàng hóa từ Lịch sử Đơn cũ</h5>
+            <section className="space-y-2 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-3" aria-live="polite">
+              <div className="flex items-center justify-between">
+                <h5 className="font-extrabold text-brand-700">✨ AI Đề xuất Hàng hóa từ Lịch sử Đơn cũ</h5>
+                <span className="text-[10px] font-bold text-emerald-700 bg-white px-2 py-0.5 rounded-full border border-emerald-200">Lịch sử Đặt hàng</span>
+              </div>
               {customerRecommendations?.customerId !== customerId ? <p>Đang tải đề xuất…</p> :
                 customerRecommendations.error ? <p className="text-red-700">{customerRecommendations.error}</p> :
                 customerRecommendations.items.length === 0 ? <p>Chưa có đề xuất cho khách hàng này.</p> :
                 customerRecommendations.items.map((item) => (
-                  <div key={item.product_id} className="rounded-lg border border-emerald-200 bg-white p-2 space-y-1">
-                    <p className="font-semibold">{item.sku} · {item.name}</p>
-                    <p>Đề xuất {item.suggested_quantity} {item.unit}</p>
-                    <span className="inline-block rounded-full bg-sky-100 px-2 py-1 font-semibold text-sky-900">
-                      {item.reorder_due ? 'Sắp đến kỳ đặt lại' : `${item.confidence_score}% Match`}
-                    </span>
-                    <p className="text-slate-600">{item.reason_vi}</p>
-                    {canApply && <button type="button" aria-label={`Áp dụng ${item.sku}`} onClick={() => handleApplyRecommendation(item)}
-                      disabled={!item.recommended_warehouse_id}
-                      className="min-h-9 rounded-lg bg-brand-600 px-3 font-semibold text-white disabled:opacity-50">
-                      {item.recommended_warehouse_id ? 'Áp dụng' : 'Kho không đủ tồn'}
-                    </button>}
+                  <div key={item.product_id} className="rounded-xl border border-emerald-200 bg-white p-2.5 flex gap-3 items-start shadow-sm">
+                    {item.image_url && (
+                      <img
+                        src={item.image_url}
+                        alt={item.name}
+                        className="w-16 h-14 rounded-lg object-cover border border-sky-100 shrink-0 bg-slate-50"
+                      />
+                    )}
+                    <div className="flex-1 min-w-0 space-y-1">
+                      <p className="font-bold text-slate-800 truncate">{item.sku} · {item.name}</p>
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                        <span className="font-semibold text-brand-700">Đề xuất: {item.suggested_quantity} {item.unit}</span>
+                        {item.unit_price > 0 && <span className="text-slate-500">· {fmtVnd(item.unit_price)}/{item.unit}</span>}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="inline-block rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-bold text-sky-900">
+                          {item.reorder_due ? '⏰ Sắp đến kỳ đặt lại' : `${item.confidence_score}% Match`}
+                        </span>
+                        {item.category && (
+                          <span className="inline-block rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                            {item.category}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-slate-600">{item.reason_vi}</p>
+                      {canApply && (
+                        <button
+                          type="button"
+                          aria-label={`Áp dụng ${item.sku}`}
+                          onClick={() => handleApplyRecommendation(item)}
+                          disabled={!item.recommended_warehouse_id}
+                          className="mt-1 min-h-8 rounded-lg bg-brand-600 hover:bg-brand-700 px-3 py-1 font-bold text-white disabled:opacity-50 transition"
+                        >
+                          {item.recommended_warehouse_id ? '✓ Áp dụng vào đơn' : 'Kho không đủ tồn'}
+                        </button>
+                      )}
+                    </div>
                   </div>
                 ))}
             </section>
@@ -205,14 +288,29 @@ function OrdersView({ user, showToast, onRefreshHeader }) {
             <div className="space-y-2" aria-live="polite">
               {crossSell.error && <p className="text-red-700">{crossSell.error}</p>}
               {!!crossSell.items?.length && <>
-                <p className="font-bold">Sản phẩm thường đặt kèm</p>
-                <ul className="flex flex-wrap gap-2">
+                <p className="font-bold text-slate-700">📦 Sản phẩm thường đặt kèm (Market Basket)</p>
+                <div className="grid grid-cols-1 gap-2">
                   {crossSell.items.map((item) => (
-                    <li key={item.product_id} className="rounded-full bg-sky-100 px-2 py-1 text-sky-900">
-                      {item.sku} · {item.name} · {item.confidence_pct}%
-                    </li>
+                    <div key={item.product_id} className="flex items-center gap-2.5 rounded-xl border border-sky-200 bg-sky-50/60 p-2">
+                      {item.image_url && (
+                        <img src={item.image_url} alt={item.name} className="w-12 h-10 rounded-lg object-cover border border-sky-100 shrink-0" />
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <div className="font-bold text-sky-950 truncate">{item.sku} · {item.name}</div>
+                        <div className="text-[11px] text-sky-800">{item.confidence_pct}% đặt kèm · Gợi ý {item.suggested_quantity} {item.unit}</div>
+                      </div>
+                      {canApply && item.recommended_warehouse_id && (
+                        <button
+                          type="button"
+                          onClick={() => handleApplyRecommendation(item)}
+                          className="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-bold text-[11px] hover:bg-sky-700 shrink-0"
+                        >
+                          Chọn
+                        </button>
+                      )}
+                    </div>
                   ))}
-                </ul>
+                </div>
               </>}
             </div>
           )}
@@ -232,6 +330,111 @@ function OrdersView({ user, showToast, onRefreshHeader }) {
           </div>
           <button type="submit" className="w-full py-2.5 rounded-full bg-gradient-to-r from-brand-600 to-emerald-500 text-white font-bold shadow-md shadow-brand-500/20">Lưu Đơn Hàng</button>
         </form>
+      </div>
+
+      {/* PHẦN AI ĐỀ XUẤT MUA NHẬP LOẠI HÀNG HÓA MỚI DỰA TRÊN DỮ LIỆU CŨ (CÓ ẢNH TỔNG QUÁT SẢN PHẨM) */}
+      <div className="eco-card-glow bg-white p-6 rounded-3xl border border-emerald-200 shadow-sm space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sky-100 pb-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-brand-700 font-extrabold text-[11px]">AI ASSORTMENT EXPANSION</span>
+              <h4 className="font-extrabold text-sm sm:text-base text-slate-800 m-0">
+                🚀 AI Đề xuất Mua Nhập Loại Hàng Hóa Mới (Phân tích từ Dữ liệu Lịch sử)
+              </h4>
+            </div>
+            <p className="text-xs text-text-sub mt-1">
+              Hệ thống tự động đối chiếu lịch sử đơn hàng cũ, nhóm SKU bán chạy và tệp khách hàng hiện hữu để gợi ý nhập các mặt hàng mới có tỷ lệ mua kèm cao nhất.
+            </p>
+          </div>
+          {newImportsData?.summary && (
+            <div className="flex flex-wrap gap-2 text-[11px]">
+              <span className="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-100 font-bold text-slate-700">
+                📊 Đã phân tích: <strong className="text-brand-700">{newImportsData.summary.historical_order_touches || 0}</strong> lượt đơn cũ ({newImportsData.summary.historical_units_sold || 0} đv)
+              </span>
+              <span className="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 font-bold text-brand-700">
+                ✨ {newImportsData.recommendations?.length || 0} mặt hàng mới tiềm năng
+              </span>
+            </div>
+          )}
+        </div>
+
+        {!newImportsData ? (
+          <div className="p-4 text-xs text-text-sub">⏳ Đang phân tích dữ liệu lịch sử để đề xuất mặt hàng mới...</div>
+        ) : (newImportsData.recommendations || []).length === 0 ? (
+          <div className="p-4 text-xs text-emerald-700 bg-emerald-50 rounded-2xl">
+            ✅ Kho của bạn đã nhập đầy đủ tất cả các nhóm mặt hàng đề xuất tiềm năng trong kỳ này!
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {newImportsData.recommendations.slice(0, 6).map((cand) => (
+              <div key={cand.candidate_sku} className="rounded-2xl border border-sky-100 hover:border-emerald-300 bg-gradient-to-b from-white to-sky-50/30 p-4 flex flex-col justify-between gap-3 shadow-sm hover:shadow-md transition">
+                <div className="space-y-3">
+                  <div className="relative rounded-xl overflow-hidden border border-sky-100 bg-slate-100 h-36">
+                    <img
+                      src={cand.image_url}
+                      alt={cand.name}
+                      className="w-full h-full object-cover"
+                    />
+                    <span className="absolute top-2 left-2 px-2.5 py-1 rounded-full bg-slate-900/80 text-white font-mono font-bold text-[10px]">
+                      {cand.candidate_sku} · {cand.category}
+                    </span>
+                    <span className="absolute top-2 right-2 px-2.5 py-1 rounded-full bg-emerald-600 text-white font-extrabold text-[10px] shadow">
+                      🎯 {cand.confidence_score}% AI Match
+                    </span>
+                  </div>
+
+                  <div>
+                    <h5 className="font-extrabold text-xs sm:text-sm text-slate-800 leading-snug">{cand.name}</h5>
+                    <div className="flex flex-wrap gap-1.5 mt-1.5">
+                      {(cand.highlight_tags || []).map((tg, i) => (
+                        <span key={i} className="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-semibold text-[10px]">
+                          ★ {tg}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl bg-emerald-50/70 border border-emerald-100 p-2.5 text-[11px] text-slate-700 space-y-1">
+                    <div className="font-bold text-brand-700">📌 Căn cứ dữ liệu lịch sử:</div>
+                    <p className="leading-relaxed">{cand.reason_vi}</p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 text-[11px] bg-white p-2.5 rounded-xl border border-sky-100">
+                    <div>
+                      <span className="text-slate-400 block text-[10px]">SL đề xuất nhập</span>
+                      <strong className="font-mono text-brand-700 text-xs">{cand.suggested_import_qty} {cand.unit}</strong>
+                    </div>
+                    <div>
+                      <span className="text-slate-400 block text-[10px]">Đơn giá / Biên lãi</span>
+                      <strong className="font-mono text-slate-800 text-xs">{fmtVnd(cand.unit_price)} (+{cand.expected_margin_pct}%)</strong>
+                    </div>
+                    <div>
+                      <span className="text-slate-400 block text-[10px]">Vốn nhập dự kiến</span>
+                      <strong className="font-mono text-slate-700">{fmtVnd(cand.estimated_capital_vnd)}</strong>
+                    </div>
+                    <div>
+                      <span className="text-slate-400 block text-[10px]">Lợi nhuận kỳ vọng</span>
+                      <strong className="font-mono text-emerald-600">+{fmtVnd(cand.estimated_profit_vnd)}</strong>
+                    </div>
+                  </div>
+                </div>
+
+                {canApply && (
+                  <button
+                    type="button"
+                    disabled={importingSku === cand.candidate_sku}
+                    onClick={() => handleImportNewProduct(cand)}
+                    className="w-full py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-emerald-500 hover:from-brand-700 hover:to-emerald-600 text-white font-bold text-xs shadow-sm disabled:opacity-50 transition"
+                  >
+                    {importingSku === cand.candidate_sku
+                      ? '⏳ Đang nhập vào Kho TiDB...'
+                      : `📥 Nhập Mặt Hàng Mới (${cand.suggested_import_qty} ${cand.unit})`}
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

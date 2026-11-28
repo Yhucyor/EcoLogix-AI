@@ -76,6 +76,19 @@ function InventoryView({ showToast, onRefreshHeader }) {
   const [skuForm, setSkuForm] = useState({ sku: 'SKU-007', name: '', category: 'Đồ uống', unit: 'Thùng', unit_price: 185000, weight_kg: 10, min_stock: 40, max_stock: 300 });
   const [whForm, setWhForm] = useState({ name: '', code: '', address: '', capacity_m3: 2500, lat: null, lng: null });
   const [txForm, setTxForm] = useState({ product_id: 1, warehouse_id: 1, to_warehouse_id: 2, trans_type: 'IN', quantity: 50, note: 'Nhập hàng bổ sung' });
+  const [newImports, setNewImports] = useState(null);
+  const [customImportQty, setCustomImportQty] = useState({});
+  const [customImportWh, setCustomImportWh] = useState({});
+  const [importingCandidate, setImportingCandidate] = useState(null);
+
+  const loadNewImports = async () => {
+    try {
+      const res = await apiFetch('/api/recommendations/new-imports');
+      setNewImports(res);
+    } catch (err) {
+      setNewImports({ summary: {}, recommendations: [] });
+    }
+  };
 
   const load = async () => {
     try {
@@ -87,7 +100,40 @@ function InventoryView({ showToast, onRefreshHeader }) {
     } catch (err) { showToast(err.message, 'error'); }
   };
 
-  useEffect(() => { load(); }, [whFilter, search]);
+  useEffect(() => { load(); loadNewImports(); }, [whFilter, search]);
+
+  const handleApproveNewProductImport = async (cand) => {
+    if (importingCandidate) return;
+    setImportingCandidate(cand.candidate_sku);
+    try {
+      const qty = Number(customImportQty[cand.candidate_sku] || cand.suggested_import_qty || 60);
+      const whId = Number(customImportWh[cand.candidate_sku] || cand.recommended_warehouse_id || invData?.warehouses?.[0]?.id || 0) || null;
+      const res = await apiFetch('/api/recommendations/new-imports/import', {
+        method: 'POST',
+        body: JSON.stringify({
+          sku: cand.candidate_sku,
+          name: cand.name,
+          category: cand.category,
+          unit: cand.unit,
+          unit_price: cand.unit_price,
+          weight_kg: cand.weight_kg,
+          min_stock: cand.min_stock,
+          max_stock: cand.max_stock,
+          initial_quantity: qty,
+          warehouse_id: whId,
+          confidence_score: cand.confidence_score,
+        }),
+      });
+      showToast(res.message);
+      await load();
+      await loadNewImports();
+      if (typeof onRefreshHeader === 'function') onRefreshHeader();
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      setImportingCandidate(null);
+    }
+  };
 
   const addSku = async (e) => {
     e.preventDefault();
@@ -143,6 +189,7 @@ function InventoryView({ showToast, onRefreshHeader }) {
       <div className="flex flex-wrap gap-2 border-b border-border-light pb-2">
         {[
           { id: 'stock', label: '📦 Tồn kho hiện hữu' },
+          { id: 'ai_new_imports', label: `✨ AI Đề xuất Nhập Hàng Mới (${newImports?.recommendations?.length || 0})` },
           { id: 'warehouses', label: '🏭 Kho bãi' },
           { id: 'skus', label: '🏷️ Danh mục SKU' },
           { id: 'tx', label: '🔄 Nhập / Xuất / Kiểm kê / Điều chuyển' },
@@ -151,6 +198,139 @@ function InventoryView({ showToast, onRefreshHeader }) {
           <button key={t.id} onClick={() => setTab(t.id)} className={`px-4 py-2 rounded-xl text-xs font-bold ${tab === t.id ? 'bg-brand-600 text-white' : 'text-text-sub hover:bg-canvas'}`}>{t.label}</button>
         ))}
       </div>
+
+      {tab === 'ai_new_imports' && (
+        <div className="bg-white p-6 rounded-3xl border border-emerald-200 shadow-sm space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sky-100 pb-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-brand-700 font-extrabold text-[11px]">HISTORICAL DATA AI</span>
+                <h4 className="font-extrabold text-base text-slate-800 m-0">
+                  🚀 Đề xuất Nhập Mua Loại Hàng Hóa Mới từ Dữ liệu Lịch sử & Ảnh Tổng Quát
+                </h4>
+              </div>
+              <p className="text-xs text-text-sub mt-1">
+                AI phân tích lịch sử đơn hàng, tốc độ luân chuyển tồn kho và danh mục nhà cung cấp để gợi ý mở rộng các mặt hàng mới có biên lợi nhuận cao.
+              </p>
+            </div>
+            {newImports?.summary && (
+              <div className="flex flex-wrap gap-2 text-xs">
+                <div className="px-3.5 py-2 rounded-2xl bg-sky-50 border border-sky-100">
+                  <span className="text-slate-500">SKU hiện có: </span>
+                  <strong className="font-mono text-slate-800">{newImports.summary.existing_sku_count || 0}</strong>
+                </div>
+                <div className="px-3.5 py-2 rounded-2xl bg-emerald-50 border border-emerald-200">
+                  <span className="text-slate-500">Dữ liệu đơn cũ đã quét: </span>
+                  <strong className="font-mono text-brand-700">{newImports.summary.historical_order_touches || 0} đơn ({newImports.summary.historical_units_sold || 0} đv)</strong>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {!newImports ? (
+            <div className="p-6 text-xs text-text-sub">⏳ Đang phân tích dữ liệu lịch sử...</div>
+          ) : (newImports.recommendations || []).length === 0 ? (
+            <div className="p-6 text-xs text-emerald-700 bg-emerald-50 rounded-2xl">
+              ✅ Tuyệt vời! Danh mục kho của bạn đã bao phủ toàn bộ các mặt hàng mới được AI đề xuất.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {newImports.recommendations.map((cand) => {
+                const qtyVal = customImportQty[cand.candidate_sku] ?? cand.suggested_import_qty;
+                const whVal = customImportWh[cand.candidate_sku] ?? (cand.recommended_warehouse_id || invData.warehouses[0]?.id || '');
+                return (
+                  <div key={cand.candidate_sku} className="rounded-3xl border border-sky-100 hover:border-emerald-300 bg-gradient-to-b from-white to-sky-50/40 p-4 flex flex-col justify-between gap-3.5 shadow-sm hover:shadow-md transition">
+                    <div className="space-y-3">
+                      <div className="relative rounded-2xl overflow-hidden border border-sky-100 bg-slate-100 h-40">
+                        <img src={cand.image_url} alt={cand.name} className="w-full h-full object-cover" />
+                        <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-slate-900/80 text-white font-mono font-bold text-[10px]">
+                          {cand.candidate_sku} · {cand.category}
+                        </span>
+                        <span className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-emerald-600 text-white font-extrabold text-[10px] shadow">
+                          🎯 {cand.confidence_score}% Match
+                        </span>
+                      </div>
+
+                      <div>
+                        <h5 className="font-extrabold text-sm text-slate-800 leading-snug">{cand.name}</h5>
+                        <div className="text-[11px] text-slate-500 mt-0.5">
+                          NCC gợi ý: <strong className="text-slate-700">{cand.supplier_name}</strong> · KL: {cand.weight_kg}kg/{cand.unit}
+                        </div>
+                        <div className="flex flex-wrap gap-1.5 mt-2">
+                          {(cand.highlight_tags || []).map((tg, idx) => (
+                            <span key={idx} className="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-semibold text-[10px]">
+                              ★ {tg}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="rounded-2xl bg-emerald-50/80 border border-emerald-100 p-3 text-xs text-slate-700 space-y-1">
+                        <div className="font-bold text-brand-700">📌 Phân tích từ dữ liệu cũ:</div>
+                        <p className="text-[11px] leading-relaxed">{cand.reason_vi}</p>
+                        <p className="text-[10px] text-slate-500 italic pt-1">{cand.storage_note}</p>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2 text-[11px] bg-white p-2.5 rounded-2xl border border-sky-100 text-center">
+                        <div>
+                          <span className="text-slate-400 block text-[10px]">Đơn giá nhập</span>
+                          <strong className="font-mono text-slate-800">{fmtVnd(cand.unit_price)}</strong>
+                        </div>
+                        <div>
+                          <span className="text-slate-400 block text-[10px]">Biên lợi nhuận</span>
+                          <strong className="font-mono text-brand-700">+{cand.expected_margin_pct}%</strong>
+                        </div>
+                        <div>
+                          <span className="text-slate-400 block text-[10px]">Lãi dự kiến</span>
+                          <strong className="font-mono text-emerald-600">+{fmtVnd(Math.round(qtyVal * cand.unit_price * (cand.expected_margin_pct / 100)))}</strong>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 text-xs pt-1">
+                        <div>
+                          <label className="text-[10px] font-bold text-slate-500 block mb-1">Số lượng nhập ({cand.unit})</label>
+                          <input
+                            type="number"
+                            min="1"
+                            value={qtyVal}
+                            onChange={(e) => setCustomImportQty({ ...customImportQty, [cand.candidate_sku]: Number(e.target.value) })}
+                            className="w-full px-3 py-2 rounded-xl border border-sky-200 bg-white font-mono font-bold"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[10px] font-bold text-slate-500 block mb-1">Kho nhận hàng</label>
+                          <select
+                            value={whVal}
+                            onChange={(e) => setCustomImportWh({ ...customImportWh, [cand.candidate_sku]: Number(e.target.value) })}
+                            className="w-full px-2.5 py-2 rounded-xl border border-sky-200 bg-white text-[11px]"
+                          >
+                            {invData.warehouses.length === 0 ? (
+                              <option value="">Tự tạo Kho Trung Tâm</option>
+                            ) : (
+                              invData.warehouses.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)
+                            )}
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={importingCandidate === cand.candidate_sku}
+                      onClick={() => handleApproveNewProductImport(cand)}
+                      className="w-full py-2.5 rounded-full bg-gradient-to-r from-brand-600 to-emerald-500 hover:from-brand-700 hover:to-emerald-600 text-white font-bold text-xs shadow-md shadow-brand-500/20 disabled:opacity-50 transition"
+                    >
+                      {importingCandidate === cand.candidate_sku
+                        ? '⏳ Đang khởi tạo SKU & Nhập kho...'
+                        : `📥 Duyệt Nhập Kho (${qtyVal} ${cand.unit} · ${fmtVnd(qtyVal * cand.unit_price)})`}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
 
       {tab === 'stock' && (
         <div className="bg-white p-5 rounded-2xl border border-border-light shadow-sm space-y-4">
@@ -165,13 +345,16 @@ function InventoryView({ showToast, onRefreshHeader }) {
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
                 <thead className="bg-canvas text-text-sub uppercase text-[11px]">
-                  <tr><th className="p-3">Kho hàng</th><th className="p-3">SKU</th><th className="p-3">Sản phẩm</th><th className="p-3">Tồn kho</th><th className="p-3">Safety Stock</th><th className="p-3">Trạng thái</th></tr>
+                  <tr><th className="p-3">Ảnh</th><th className="p-3">Kho hàng</th><th className="p-3">SKU</th><th className="p-3">Sản phẩm</th><th className="p-3">Tồn kho</th><th className="p-3">Safety Stock</th><th className="p-3">Trạng thái</th></tr>
                 </thead>
                 <tbody>
                   {pagedStock.map((r) => {
                     const low = r.quantity <= r.safety_stock;
                     return (
                       <tr key={r.id} className="border-t border-border-light hover:bg-slate-50">
+                        <td className="p-2.5">
+                          {r.image_url && <img src={r.image_url} alt={r.product_name} className="w-12 h-9 rounded-lg object-cover border border-sky-100" />}
+                        </td>
                         <td className="p-3 font-medium">{r.warehouse_name}</td>
                         <td className="p-3 font-mono font-bold text-brand-700">{r.sku}</td>
                         <td className="p-3">{r.product_name}</td>
@@ -318,6 +501,7 @@ function InventorySkuPanel({ products, skuForm, setSkuForm, onAddSku, onDeleteSk
           <table className="w-full text-xs text-left">
             <thead className="bg-sky-50/70 text-text-sub">
               <tr>
+                <th className="p-2.5">Ảnh</th>
                 <th className="p-2.5">SKU</th>
                 <th className="p-2.5">Tên sản phẩm</th>
                 <th className="p-2.5">Danh mục</th>
@@ -329,6 +513,9 @@ function InventorySkuPanel({ products, skuForm, setSkuForm, onAddSku, onDeleteSk
             <tbody>
               {products.map((p) => (
                 <tr key={p.id} className="border-t border-sky-100/80 hover:bg-emerald-50/30 transition">
+                  <td className="p-2">
+                    {p.image_url && <img src={p.image_url} alt={p.name} className="w-12 h-9 rounded-lg object-cover border border-sky-100" />}
+                  </td>
                   <td className="p-2.5 font-mono font-bold text-brand-700">{p.sku}</td>
                   <td className="p-2.5 font-semibold">{p.name}</td>
                   <td className="p-2.5 text-slate-500">{p.category}</td>
