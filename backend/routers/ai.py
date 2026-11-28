@@ -116,6 +116,13 @@ async def api_transcribe_audio(
     Voice-to-Text endpoint using Gemini AI
     Accepts audio file (webm, mp4, ogg) and returns transcribed text
     """
+    # Debug: Print what we received
+    print(f"[VOICE DEBUG] Endpoint called")
+    print(f"[VOICE DEBUG] audio type: {type(audio)}")
+    print(f"[VOICE DEBUG] audio: {audio}")
+    print(f"[VOICE DEBUG] audio.filename: {getattr(audio, 'filename', 'NO ATTR')}")
+    print(f"[VOICE DEBUG] audio.content_type: {getattr(audio, 'content_type', 'NO ATTR')}")
+    
     if not genai:
         raise HTTPException(status_code=500, detail="Gemini AI package chưa được cài đặt.")
     
@@ -123,7 +130,7 @@ async def api_transcribe_audio(
         raise HTTPException(status_code=500, detail="GEMINI_API_KEY chưa được cấu hình. Vui lòng thêm API key vào file .env")
     
     # Debug log
-    print(f"[VOICE] Received audio file: {audio.filename}, content_type: {audio.content_type}, size: {audio.size if hasattr(audio, 'size') else 'unknown'}")
+    print(f"[VOICE] Received audio file: {audio.filename}, content_type: {audio.content_type}")
     
     # Kiểm tra file type
     allowed_types = ["audio/webm", "audio/mp4", "audio/ogg", "audio/mpeg", "audio/wav", "audio/x-m4a"]
@@ -176,4 +183,6 @@ async def api_transcribe_audio(
         raise
     except Exception as e:
         print(f"[VOICE] Error: {str(e)}")
+        import traceback
+        traceback.print_exc()
         raise HTTPException(status_code=500, detail=f"Lỗi khi chuyển đổi giọng nói: {str(e)}")
