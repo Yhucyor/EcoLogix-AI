@@ -397,7 +397,13 @@ function EcoLeafletMap({
       <div
         ref={containerRef}
         className={`${heightClass} ${themeExtraClass} w-full rounded-xl border border-slate-200 shadow-inner relative`}
-        style={{ ...(resolvedHeight ? { height: resolvedHeight } : {}), minHeight: '220px', width: '100%' }}
+        style={{ 
+          ...(resolvedHeight ? { height: resolvedHeight } : {}), 
+          minHeight: '220px', 
+          width: '100%',
+          position: 'relative',
+          overflow: 'hidden'
+        }}
       ></div>
     </div>
   );

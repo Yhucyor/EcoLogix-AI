@@ -217,7 +217,14 @@
       .eco-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
     }
     /* Bảo vệ Leaflet tiles, controls & markers khỏi Tailwind Preflight / @tailwindcss/forms */
-    .leaflet-container { z-index: 1; font-family: 'Plus Jakarta Sans', sans-serif !important; background: #E2E8F0; }
+    .leaflet-container { 
+      z-index: 1; 
+      font-family: 'Plus Jakarta Sans', sans-serif !important; 
+      background: #E2E8F0;
+      width: 100% !important;
+      height: 100% !important;
+      position: relative !important;
+    }
     .leaflet-container img,
     .leaflet-tile,
     .leaflet-marker-icon,
@@ -225,6 +232,28 @@
     .leaflet-control-layers-selector { appearance: auto !important; width: auto !important; height: auto !important; }
     .eco-map-toner .leaflet-tile-pane { filter: grayscale(100%) contrast(155%) brightness(98%); }
     .eco-pin-icon { background: transparent; border: none; }
+    
+    /* Fix Leaflet map overflow issues */
+    .leaflet-map-pane {
+      position: absolute !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+    }
+    
+    /* Ensure map container works in flex/grid layouts */
+    .leaflet-container.leaflet-touch-drag {
+      -ms-touch-action: pan-x pan-y !important;
+      touch-action: pan-x pan-y !important;
+    }
+    
+    /* Fix map tiles positioning */
+    .leaflet-tile-container {
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
   </style>
 </head>
 <body class="antialiased text-slate-800">
