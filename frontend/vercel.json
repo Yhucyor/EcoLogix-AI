@@ -1,41 +1,27 @@
 {
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
   "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://ecologix-ai.onrender.com/api/:path*"
+    },
     {
       "source": "/favicon.ico",
       "destination": "/assets/favicon.ico"
     },
     {
-      "source": "/components/:path*",
-      "destination": "/components/:path*"
-    },
-    {
-      "source": "/pages/:path*",
-      "destination": "/pages/:path*"
-    },
-    {
-      "source": "/((?!api/|assets/|components/|pages/|favicon\\.ico).*)",
+      "source": "/((?!api/|assets/|components/|pages/|hooks/|favicon\\.ico).*)",
       "destination": "/index.html"
     }
   ],
   "headers": [
     {
-      "source": "/components/(.*).jsx",
+      "source": "/(components|pages|hooks)/(.*)",
       "headers": [
-        {
-          "key": "Content-Type",
-          "value": "application/javascript"
-        }
-      ]
-    },
-    {
-      "source": "/pages/(.*).jsx",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "application/javascript"
-        }
+        { "key": "Content-Type", "value": "application/javascript; charset=utf-8" },
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
       ]
     }
   ]
 }
-

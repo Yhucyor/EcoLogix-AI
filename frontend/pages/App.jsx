@@ -64,6 +64,7 @@ function App() {
     return { id: 1, name: 'Nguyễn Văn A', role: 'Manager', company_name: '', has_company: false, email: 'nguyen.van.a@ecologix.vn' };
   });
   const [unreadCount, setUnreadCount] = useState(3);
+  const [dbEngineLabel, setDbEngineLabel] = useState('TiDB Cloud Live Sync');
   const [searchQ, setSearchQ] = useState('');
   const [searchHits, setSearchHits] = useState([]);
   const [preloadedAiPrompt, setPreloadedAiPrompt] = useState('');
@@ -77,6 +78,7 @@ function App() {
     try {
       const d = await apiFetch('/api/dashboard');
       setUnreadCount(d.unread_notifications || 0);
+      if (d.db_engine) setDbEngineLabel(d.db_engine);
       if (d.company_name) {
         setUser((prev) => ({ ...prev, company_name: d.company_name }));
       }
@@ -520,7 +522,7 @@ function App() {
             <h2 className={`text-base sm:text-xl lg:text-2xl font-extrabold tracking-tight m-0 truncate ${darkMode ? 'text-white' : 'text-slate-900'}`}>{PAGE_TITLES[currentPage]}</h2>
             <span className="hidden md:inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-100/80 text-brand-800 border border-emerald-300 shrink-0">
               <span className="w-1.5 h-1.5 rounded-full bg-brand-500 pulse-dot"></span>
-              <span>SQLite Live Sync</span>
+              <span>{dbEngineLabel}</span>
             </span>
           </div>
 

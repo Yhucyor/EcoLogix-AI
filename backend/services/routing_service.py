@@ -755,6 +755,30 @@ def get_coload_matched_stops(company_id: Optional[int]) -> list:
 
 
 def load_100_delivery_points() -> list:
+    """Truy vấn danh sách 100 điểm giao hàng thực tế trực tiếp từ bảng `delivery_points` trên TiDB Cloud / SQLite."""
+    try:
+        rows = rows_to_dicts(execute_query("SELECT * FROM delivery_points ORDER BY id ASC;"))
+        if rows:
+            return [
+                {
+                    "id": r.get("point_code") or f"DELIV-{int(r['id']):03d}",
+                    "name": r["name"],
+                    "district": r.get("district") or "",
+                    "province": r.get("province") or "TP.HCM",
+                    "lat": float(r["lat"]),
+                    "lng": float(r["lng"]),
+                    "demand_kg": int(r.get("demand_kg") or 50),
+                    "time_window_start": r.get("time_window_start") or "08:00",
+                    "time_window_end": r.get("time_window_end") or "17:00",
+                    "time_window_label": r.get("time_window_label") or "Tiêu chuẩn",
+                    "is_urban_restricted": bool(r.get("is_urban_restricted")),
+                    "is_peak_hour_risk": bool(r.get("is_peak_hour_risk")),
+                    "priority": r.get("priority") or "Tiêu chuẩn",
+                }
+                for r in rows
+            ]
+    except Exception:
+        pass
     data_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "delivery_points_100.json")
     with open(data_path, "r", encoding="utf-8") as f:
         return json.load(f)

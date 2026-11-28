@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from backend import config
-from backend.database.connection import execute_query, rows_to_dicts
+from backend.database.connection import execute_query, is_tidb_enabled, rows_to_dicts
 from backend.dependencies import get_current_user
 from backend.services.carbon_service import get_esg_overview
 from backend.services.email_service import send_contact_email
@@ -135,6 +135,7 @@ def api_dashboard(user: Dict[str, Any] = Depends(get_current_user)):
         "activity_logs": logs,
         "unread_notifications": unread_rows[0]["cnt"] if unread_rows else 0,
         "company_name": comp_rows[0]["name"] if comp_rows else "EcoLogix Logistics",
+        "db_engine": "TiDB Cloud Live Sync" if is_tidb_enabled() else "SQLite Live Sync",
         "config": config.get_config_snapshot(),
     }
 

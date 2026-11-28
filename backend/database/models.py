@@ -376,6 +376,24 @@ CREATE TABLE IF NOT EXISTS agent_proposals (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- 27. DELIVERY POINTS (100 Điểm Giao Hàng Thực Tế TP.HCM & Đồng Nai)
+CREATE TABLE IF NOT EXISTS delivery_points (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    point_code VARCHAR(64) UNIQUE NOT NULL,
+    name TEXT NOT NULL,
+    district VARCHAR(128),
+    province VARCHAR(128),
+    lat REAL NOT NULL,
+    lng REAL NOT NULL,
+    demand_kg INTEGER NOT NULL,
+    time_window_start VARCHAR(16),
+    time_window_end VARCHAR(16),
+    time_window_label VARCHAR(64),
+    is_urban_restricted INTEGER DEFAULT 0,
+    is_peak_hour_risk INTEGER DEFAULT 0,
+    priority VARCHAR(64)
+);
 """
 
 
@@ -406,7 +424,7 @@ def init_database():
         if dialect == "mysql":
             cur.execute("SELECT COUNT(*) AS cnt FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE();")
             tbl_cnt = int(cur.fetchone()[0])
-            if tbl_cnt < 26:
+            if tbl_cnt < 33:
                 conn.executescript(ddl)
             cur.execute(
                 "SELECT TABLE_NAME, COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ('users', 'routes', 'forecasts');"
@@ -453,6 +471,48 @@ def init_database():
                     raise
                 continue
             module.run_migrations(conn, dialect)
+
+        # Tự động nạp 100 điểm giao hàng vào bảng delivery_points trên DB (TiDB/SQLite) nếu bảng đang trống
+        try:
+            cur.execute("SELECT COUNT(*) AS cnt FROM delivery_points;")
+            dp_cnt = int(cur.fetchone()[0])
+            if dp_cnt == 0:
+                import json
+                import os
+                dp_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "delivery_points_100.json")
+                if os.path.isfile(dp_path):
+                    with open(dp_path, "r", encoding="utf-8") as fh:
+                        pts = json.load(fh)
+                    ignore_kw = "INSERT OR IGNORE" if dialect == "sqlite" else "INSERT IGNORE"
+                    cur.executemany(
+                        f"""
+                        {ignore_kw} INTO delivery_points (
+                            point_code, name, district, province, lat, lng, demand_kg,
+                            time_window_start, time_window_end, time_window_label,
+                            is_urban_restricted, is_peak_hour_risk, priority
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+                        """,
+                        [
+                            (
+                                p["id"],
+                                p["name"],
+                                p.get("district", ""),
+                                p.get("province", "TP.HCM"),
+                                float(p["lat"]),
+                                float(p["lng"]),
+                                int(p.get("demand_kg", 50)),
+                                p.get("time_window_start", "08:00"),
+                                p.get("time_window_end", "17:00"),
+                                p.get("time_window_label", "Tiêu chuẩn"),
+                                1 if p.get("is_urban_restricted") else 0,
+                                1 if p.get("is_peak_hour_risk") else 0,
+                                p.get("priority", "Tiêu chuẩn"),
+                            )
+                            for p in pts
+                        ],
+                    )
+        except Exception:
+            pass
     print(f"✅ Đã khởi tạo & đồng bộ schema 26 bảng dữ liệu cho EcoLogix AI ({dialect}).")
 
 
