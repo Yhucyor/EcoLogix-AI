@@ -1,25 +1,32 @@
-// Copy .jsx files to dist after build
-import { copyFileSync, mkdirSync, readdirSync, statSync } from 'fs';
-import { join, dirname } from 'path';
+// Copy runtime-loaded source files (JSX pages/components, JS hooks, static assets) to dist after `vite build`.
+// index.html loads these files at runtime via fetch + @babel/standalone, so they must exist as-is in dist/.
+import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync } from 'fs';
+import { join } from 'path';
 
-const dirs = ['components', 'pages'];
+const targets = [
+  { dir: 'components', exts: ['.jsx', '.js'] },
+  { dir: 'pages', exts: ['.jsx', '.js'] },
+  { dir: 'hooks', exts: ['.js', '.jsx'] },
+  { dir: 'assets', exts: null }, // copy every static asset (logo, favicons)
+];
 
-dirs.forEach(dir => {
+let copied = 0;
+for (const { dir, exts } of targets) {
   const srcDir = join(process.cwd(), dir);
+  if (!existsSync(srcDir)) {
+    console.warn(`⚠️ Skip missing folder: ${dir}/`);
+    continue;
+  }
   const destDir = join(process.cwd(), 'dist', dir);
-  
   mkdirSync(destDir, { recursive: true });
-  
-  const files = readdirSync(srcDir);
-  files.forEach(file => {
+  for (const file of readdirSync(srcDir)) {
     const srcPath = join(srcDir, file);
-    const destPath = join(destDir, file);
-    
-    if (statSync(srcPath).isFile() && file.endsWith('.jsx')) {
-      copyFileSync(srcPath, destPath);
-      console.log(`✅ Copied ${dir}/${file}`);
-    }
-  });
-});
+    if (!statSync(srcPath).isFile()) continue;
+    if (exts && !exts.some((ext) => file.endsWith(ext))) continue;
+    copyFileSync(srcPath, join(destDir, file));
+    copied += 1;
+    console.log(`✅ Copied ${dir}/${file}`);
+  }
+}
 
-console.log('✅ All .jsx files copied to dist/');
+console.log(`✅ Copied ${copied} runtime files to dist/`);
