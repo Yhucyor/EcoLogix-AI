@@ -50,7 +50,7 @@ function AiAssistantView({ user, preloadedPrompt, clearPreloaded, onNavigate, sh
         setActiveConvId(d.conversation_id);
       }
       setMessages(d.messages || []);
-    } catch {}
+    } catch { }
   };
 
   useEffect(() => {
@@ -323,11 +323,10 @@ function AiAssistantView({ user, preloadedPrompt, clearPreloaded, onNavigate, sh
                   <div
                     key={conv.id}
                     onClick={() => !isEditing && handleSelectConversation(conv.id)}
-                    className={`group rounded-2xl p-2.5 border transition cursor-pointer ${
-                      isSelected
-                        ? 'bg-emerald-50/90 border-brand-300 shadow-xs'
-                        : 'bg-slate-50/50 hover:bg-sky-50/60 border-transparent hover:border-sky-100'
-                    }`}
+                    className={`group rounded-2xl p-2.5 border transition cursor-pointer ${isSelected
+                      ? 'bg-emerald-50/90 border-brand-300 shadow-xs'
+                      : 'bg-slate-50/50 hover:bg-sky-50/60 border-transparent hover:border-sky-100'
+                      }`}
                   >
                     {isEditing ? (
                       <form onSubmit={(e) => submitRenameConversation(conv.id, e)} onClick={(e) => e.stopPropagation()} className="space-y-1.5">
@@ -467,11 +466,10 @@ function AiAssistantView({ user, preloadedPrompt, clearPreloaded, onNavigate, sh
               messages.map((m, idx) => (
                 <div key={m.id || idx} className={`flex flex-col ${m.sender === 'user' ? 'items-end' : 'items-start'}`}>
                   <div
-                    className={`max-w-[92%] sm:max-w-[85%] p-3.5 sm:p-4 rounded-2xl text-xs whitespace-pre-line leading-relaxed ${
-                      m.sender === 'user'
-                        ? 'bg-emerald-100 text-text-main font-semibold rounded-br-none border border-emerald-200'
-                        : 'bg-sky-50/60 text-text-main rounded-bl-none border border-sky-100'
-                    }`}
+                    className={`max-w-[92%] sm:max-w-[85%] p-3.5 sm:p-4 rounded-2xl text-xs whitespace-pre-line leading-relaxed ${m.sender === 'user'
+                      ? 'bg-emerald-100 text-text-main font-semibold rounded-br-none border border-emerald-200'
+                      : 'bg-sky-50/60 text-text-main rounded-bl-none border border-sky-100'
+                      }`}
                   >
                     {stripMarkdown(m.content)}
                   </div>
@@ -511,15 +509,14 @@ function AiAssistantView({ user, preloadedPrompt, clearPreloaded, onNavigate, sh
                     </strong>
                   </div>
                   <span
-                    className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
-                      activeProposal.status === 'APPROVED'
-                        ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                        : activeProposal.status === 'REJECTED'
+                    className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${activeProposal.status === 'APPROVED'
+                      ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                      : activeProposal.status === 'REJECTED'
                         ? 'bg-rose-100 text-rose-800 border border-rose-300'
                         : activeProposal.status === 'STALE'
-                        ? 'bg-amber-100 text-amber-800 border border-amber-300'
-                        : 'bg-sky-100 text-sky-800 border border-sky-300 animate-pulse'
-                    }`}
+                          ? 'bg-amber-100 text-amber-800 border border-amber-300'
+                          : 'bg-sky-100 text-sky-800 border border-sky-300 animate-pulse'
+                      }`}
                   >
                     {activeProposal.status}
                   </span>
@@ -626,11 +623,10 @@ function AiAssistantView({ user, preloadedPrompt, clearPreloaded, onNavigate, sh
                   }}
                   disabled={loading || voice.state === 'transcribing'}
                   title={voice.state === 'recording' ? 'Dừng ghi âm và gửi lệnh' : 'Nhấn để nói tiếng Việt'}
-                  className={`px-4 py-3 rounded-full font-bold text-xs shadow-sm transition disabled:opacity-50 shrink-0 ${
-                    voice.state === 'recording'
-                      ? 'bg-red-500 hover:bg-red-600 text-white animate-pulse'
-                      : 'bg-sky-100 hover:bg-sky-200 text-sky-700 border border-sky-300'
-                  }`}
+                  className={`px-4 py-3 rounded-full font-bold text-xs shadow-sm transition disabled:opacity-50 shrink-0 ${voice.state === 'recording'
+                    ? 'bg-red-500 hover:bg-red-600 text-white animate-pulse'
+                    : 'bg-sky-100 hover:bg-sky-200 text-sky-700 border border-sky-300'
+                    }`}
                 >
                   {voice.state === 'transcribing' ? (
                     <>⏳ Đang xử lý...</>
@@ -658,7 +654,7 @@ function AiAssistantView({ user, preloadedPrompt, clearPreloaded, onNavigate, sh
               type="button"
               onClick={() => sendMessage()}
               disabled={loading || voice.state === 'transcribing'}
-              className="bg-gradient-to-r from-brand-600 to-emerald-500 hover:shadow-lg text-white px-5 py-3 rounded-full font-bold text-xs shadow-sm transition disabled:opacity-50 shrink-0"
+              className="bg-gradient-to-r from-brand-600 to-emerald-500 hover:shadow-lg text-white px-6 py-3 rounded-full font-bold text-xs shadow-sm transition disabled:opacity-50 shrink-0"
             >
               Gửi
             </button>
