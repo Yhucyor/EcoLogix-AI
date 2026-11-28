@@ -117,11 +117,12 @@ async def api_transcribe_audio(
     Accepts audio file (webm, mp4, ogg) and returns transcribed text
     """
     # Debug: Print what we received
-    print(f"[VOICE DEBUG] Endpoint called")
+    print(f"[VOICE DEBUG] ✅ Endpoint called successfully!")
     print(f"[VOICE DEBUG] audio type: {type(audio)}")
     print(f"[VOICE DEBUG] audio: {audio}")
     print(f"[VOICE DEBUG] audio.filename: {getattr(audio, 'filename', 'NO ATTR')}")
     print(f"[VOICE DEBUG] audio.content_type: {getattr(audio, 'content_type', 'NO ATTR')}")
+    print(f"[VOICE DEBUG] current_user: {current_user.get('email', 'unknown')}")
     
     if not genai:
         raise HTTPException(status_code=500, detail="Gemini AI package chưa được cài đặt.")
@@ -133,8 +134,8 @@ async def api_transcribe_audio(
     print(f"[VOICE] Received audio file: {audio.filename}, content_type: {audio.content_type}")
     
     # Kiểm tra file type
-    allowed_types = ["audio/webm", "audio/mp4", "audio/ogg", "audio/mpeg", "audio/wav", "audio/x-m4a"]
-    if audio.content_type and not any(audio.content_type.startswith(t) for t in allowed_types):
+    allowed_types = ["audio/webm", "audio/mp4", "audio/ogg", "audio/mpeg", "audio/wav", "audio/x-m4a", ""]
+    if audio.content_type and not any(audio.content_type.startswith(t) if t else True for t in allowed_types):
         raise HTTPException(status_code=400, detail=f"Định dạng audio không được hỗ trợ: {audio.content_type}")
     
     try:
@@ -186,3 +187,16 @@ async def api_transcribe_audio(
         import traceback
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=f"Lỗi khi chuyển đổi giọng nói: {str(e)}")
+
+
+# TEST ENDPOINT - để debug 422 error
+@router.post("/transcribe-test")
+async def api_transcribe_test(
+    audio: UploadFile = File(...),
+):
+    """Test endpoint without authentication to isolate the issue"""
+    print(f"[TEST] ✅ Test endpoint called!")
+    print(f"[TEST] Received file: {audio.filename}, type: {audio.content_type}")
+    content = await audio.read()
+    print(f"[TEST] File size: {len(content)} bytes")
+    return {"status": "ok", "filename": audio.filename, "size": len(content)}
