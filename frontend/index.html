@@ -103,6 +103,12 @@
     .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
     .custom-scrollbar::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
     .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+    .leaflet-container {
+      overflow: hidden !important;
+      max-width: 100% !important;
+      z-index: 0 !important;
+      contain: layout paint;
+    }
     @media (max-width: 640px) {
       html { font-size: 14.5px; }
     }

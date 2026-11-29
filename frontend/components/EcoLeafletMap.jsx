@@ -64,9 +64,12 @@ function routeCoordKey(depot, stops) {
 }
 
 function parseHeightPx(heightClass) {
-  if (!heightClass || /(?:sm:|md:|lg:|xl:|clamp)/.test(heightClass)) return undefined;
-  const m = /h-\[(\d+)px\]/.exec(heightClass);
-  return m ? `${m[1]}px` : '320px';
+  if (!heightClass) return '300px';
+  const matches = [...String(heightClass).matchAll(/h-\[(\d+)px\]/g)];
+  if (matches.length > 0) {
+    return `${matches[matches.length - 1][1]}px`;
+  }
+  return '300px';
 }
 
 function EcoLeafletMap({
@@ -131,15 +134,23 @@ function EcoLeafletMap({
 
     const t1 = setTimeout(() => map.invalidateSize(), 150);
     const t2 = setTimeout(() => map.invalidateSize(), 550);
+    const onWinResize = () => {
+      try { map.invalidateSize({ animate: false }); } catch {}
+    };
+    window.addEventListener('resize', onWinResize);
+    map.on('zoomend', onWinResize);
     let ro = null;
     if (typeof ResizeObserver !== 'undefined') {
-      ro = new ResizeObserver(() => map.invalidateSize());
+      ro = new ResizeObserver(() => {
+        try { map.invalidateSize({ animate: false }); } catch {}
+      });
       ro.observe(containerRef.current);
     }
 
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
+      window.removeEventListener('resize', onWinResize);
       if (ro) ro.disconnect();
       map.remove();
       mapObjRef.current = null;
@@ -394,17 +405,13 @@ function EcoLeafletMap({
           )}
         </div>
       </div>
-      <div
-        ref={containerRef}
-        className={`${heightClass} ${themeExtraClass} w-full rounded-xl border border-slate-200 shadow-inner relative`}
-        style={{ 
-          ...(resolvedHeight ? { height: resolvedHeight } : {}), 
-          minHeight: '220px', 
-          width: '100%',
-          position: 'relative',
-          overflow: 'hidden'
-        }}
-      ></div>
+      <div className="w-full max-w-full overflow-hidden rounded-xl border border-slate-200 shadow-inner relative isolate z-0">
+        <div
+          ref={containerRef}
+          className={`${heightClass} ${themeExtraClass} w-full max-w-full overflow-hidden relative z-0`}
+          style={{ height: resolvedHeight || '300px', maxHeight: resolvedHeight || '300px', minHeight: '220px', width: '100%', maxWidth: '100%', position: 'relative', overflow: 'hidden' }}
+        ></div>
+      </div>
     </div>
   );
 }

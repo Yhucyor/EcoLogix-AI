@@ -69,13 +69,13 @@ function DashboardView({ onNavigate, showToast }) {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 eco-card-glow bg-white/95 p-4 sm:p-6 rounded-3xl border border-sky-100 shadow-card">
+        <div className="lg:col-span-7 min-w-0 overflow-hidden eco-card-glow bg-white/95 p-4 sm:p-6 rounded-3xl border border-sky-100 shadow-card">
           <div className="flex flex-wrap justify-between items-center gap-2 mb-3"><h3 className="font-extrabold text-sm sm:text-base text-slate-900 m-0">Xu hướng Chi phí vs Doanh thu (DB)</h3><span className="text-xs font-semibold text-brand-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100">T7 - T11 / 2026</span></div>
-          <div className="h-[220px] sm:h-[260px] lg:h-[clamp(240px,30dvh,340px)] w-full"><canvas ref={chartRef}></canvas></div>
+          <div className="h-[220px] sm:h-[260px] lg:h-[280px] w-full"><canvas ref={chartRef}></canvas></div>
         </div>
-        <div className="lg:col-span-5 eco-card-glow bg-white/95 p-4 sm:p-6 rounded-3xl border border-sky-100 shadow-card">
+        <div className="lg:col-span-5 min-w-0 overflow-hidden eco-card-glow bg-white/95 p-4 sm:p-6 rounded-3xl border border-sky-100 shadow-card">
           <div className="flex flex-wrap justify-between items-center gap-2 mb-3"><h3 className="font-extrabold text-sm sm:text-base text-slate-900 m-0">Bản đồ Tuyến Vận Chuyển</h3><button onClick={() => onNavigate('routing')} className="text-[11px] font-bold text-white bg-gradient-to-r from-brand-600 to-emerald-500 px-3.5 py-1.5 rounded-full shadow-sm hover:shadow-md transition">Tối ưu thêm →</button></div>
-          <EcoLeafletMap depot={data.depot} routes={dashRoutes} showRestrictedZone={true} heightClass="h-[220px] sm:h-[250px] lg:h-[clamp(240px,30dvh,340px)]" defaultTheme="osm" openDepotPopup={true} />
+          <EcoLeafletMap depot={data.depot} routes={dashRoutes} showRestrictedZone={true} heightClass="h-[260px]" defaultTheme="osm" openDepotPopup={true} />
         </div>
       </div>
 
