@@ -232,13 +232,21 @@ function EcoLeafletMap({
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ coordinates: coords }),
           });
-          if (!resp.ok) return null;
+          if (!resp.ok) {
+            console.warn(`[EcoLeafletMap] road-geometry API failed: ${resp.status}`);
+            return null;
+          }
           const data = await resp.json();
           if (data && data.snapped && Array.isArray(data.points) && data.points.length >= 2) {
+            console.log(`[EcoLeafletMap] ✅ Got ${data.points.length} road geometry points, distance=${data.distance_km}km`);
             ROAD_GEOM_CACHE[key] = data.points;
             return { key, points: data.points };
+          } else {
+            console.warn(`[EcoLeafletMap] road-geometry returned but not snapped or no points`);
           }
-        } catch { }
+        } catch (err) {
+          console.error(`[EcoLeafletMap] road-geometry fetch error:`, err);
+        }
         return null;
       })
     ).then((items) => {
