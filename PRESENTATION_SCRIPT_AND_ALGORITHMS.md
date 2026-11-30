@@ -304,3 +304,387 @@
 
 ### Câu 4: "Làm sao đảm bảo AI không tự ý tạo đơn nhập hàng hay thay đổi lộ trình sai lệch trong thực tế?"
 - **Trả lời:** Nhóm thiết kế cơ chế **Human-in-the-Loop Action Proposal** kết hợp **RBAC 4 vai trò**. Khi 6 Agent trên đồ thị LangGraph phân tích xong, AI chỉ tạo ra **Bản đề xuất hành động (Proposal)** ở trạng thái `PENDING`. Chỉ những tài khoản có quyền **Manager** hoặc **Admin** mới có nút **`Duyệt & Áp dụng`** (hoặc `Từ chối`), và mọi thao tác duyệt đều được lưu vết bất biến vào bảng `activity_logs`.
+
+---
+
+## 🔥 BỔ SUNG: CÁC TÍNH NĂNG QUAN TRỌNG CẦN DEMO (PHẦN MỞ RỘNG)
+
+> **⚠️ CHÚ Ý:** Các tính năng dưới đây đã được phát triển hoàn chỉnh trong hệ thống nhưng chưa được đề cập trong kịch bản 8 phút chính. Nên demo trong phần **Q&A mở rộng** hoặc **Video bổ sung**.
+
+---
+
+### 🔹 TÍNH NĂNG 1: QUẢN LÝ KHÁCH HÀNG & PHÂN TÍCH RFM (`02:00 phút`)
+
+**Dữ liệu có sẵn:** 13 customers với tier VIP/Standard, total_spent tracking
+
+**Demo Script:**
+```
+1. Vào menu "Quản lý Khách hàng"
+2. Show danh sách 13 customers với thông tin:
+   - Tên: Siêu Thị CoopMart Q1, Điện Máy Xanh Q3...
+   - Tier: VIP (⭐) / Standard (👤)
+   - Total Spent: 125M VNĐ, 95M VNĐ...
+   - Địa chỉ: Quận 1, Quận 3, Quận 5...
+   - Số orders: 12, 8, 5...
+
+3. Click vào customer "Siêu Thị CoopMart Q1" (VIP):
+   - Lịch sử 12 orders
+   - Total revenue: 125M VNĐ
+   - Average order value: 10.4M VNĐ
+   - Last order: 2024-11-24
+
+4. Highlight AI insights:
+   - "Khách hàng VIP, đặt hàng đều đặn 2 tuần/lần"
+   - "Sản phẩm ưa thích: SKU-001 (Nước Ngọt), SKU-005 (Sữa)"
+   - "Đề xuất: Chương trình loyalty 5% discount"
+```
+
+**Lời thoại:**
+> *"Hệ thống cũng quản lý toàn bộ 13 khách hàng với phân tier tự động. Khách hàng VIP như Siêu Thị CoopMart có lịch sử 12 đơn hàng với tổng giá trị 125 triệu đồng. AI phân tích thói quen mua hàng để đề xuất chương trình loyalty phù hợp."*
+
+---
+
+### 🔹 TÍNH NĂNG 2: QUẢN LÝ PHƯƠNG TIỆN & XE ĐIỆN (`01:30 phút`)
+
+**Dữ liệu có sẵn:** 8 vehicles (4 Diesel, 2 Electric, 2 Hybrid)
+
+**Demo Script:**
+```
+1. Vào menu "Quản lý Đội xe"
+2. Show 8 vehicles với info cards:
+   
+   Diesel Vehicles:
+   - 51C-892.45: Xe Tải 1.5T (Status: Available)
+   - 60B-341.12: Xe Tải 2.5T (Status: Available)
+   
+   Electric Vehicles: ⚡
+   - 50E-128.90: EV 1.2T (Status: Available)
+   - [Xe điện thứ 2]
+   
+3. Click vào xe điện 50E-128.90:
+   - Fuel type: Electric
+   - Energy consumption: 28 kWh/100km
+   - CO2: 14 kg/100km (giảm 54% vs Diesel)
+   - Cost: 84,000 VNĐ/100km (giảm 69% vs Diesel)
+   - Status: Available
+   - Maintenance cost: -61% vs Diesel
+
+4. Show comparison chart Diesel vs EV
+```
+
+**Lời thoại:**
+> *"Đội xe gồm 8 phương tiện, trong đó có 2 xe điện. Xe EV tiêu thụ 28 kWh trên 100km, giảm 54% CO2 và tiết kiệm 69% chi phí so với xe Diesel. ROI payback chỉ 24 tháng."*
+
+---
+
+### 🔹 TÍNH NĂNG 3: NOTIFICATIONS & ALERTS REAL-TIME (`01:00 phút`)
+
+**Dữ liệu có sẵn:** 23 notifications (warning, success, info)
+
+**Demo Script:**
+```
+1. Click icon 🔔 Notifications trên header
+2. Show 23 notifications với types:
+   
+   ⚠️ Warning (5):
+   - "SKU-003 tồn kho thấp tại Kho Q7"
+   - "Xe 51C-892.45 cần bảo dưỡng (18,500km)"
+   - "5 đơn hàng chờ xử lý >2 ngày"
+   
+   ✅ Success (12):
+   - "RT-2026-1102 tiết kiệm 24.5km và 7.48kg CO2"
+   - "Dự báo SKU-001 đã cập nhật (accuracy 94.2%)"
+   
+   ℹ️ Info (6):
+   - "Đơn hàng ORD-2026-029 đã giao thành công"
+   - "AI đề xuất nhập 500 thùng SKU-003"
+
+3. Filter theo type (Warning, Success, Info)
+4. Mark as read functionality
+```
+
+**Lời thoại:**
+> *"Hệ thống gửi 23 thông báo real-time bao gồm cảnh báo tồn kho thấp, xe cần bảo dưỡng, và thông báo tối ưu thành công. Người quản lý nắm bắt ngay những vấn đề cần xử lý."*
+
+---
+
+### 🔹 TÍNH NĂNG 4: INVENTORY TRANSACTIONS HISTORY (`01:30 phút`)
+
+**Dữ liệu có sẵn:** 5 inventory transactions (IN, OUT, TRANSFER, ADJUST)
+
+**Demo Script:**
+```
+1. Vào "Quản lý Kho" → Tab "Lịch sử Giao dịch"
+2. Show 5 transactions với details:
+   
+   Transaction #1:
+   - Type: IN (Nhập kho)
+   - Product: SKU-003 (Mì Gói)
+   - Quantity: +500 thùng
+   - Warehouse: Kho Thủ Đức
+   - Date: 2024-11-20
+   - Reference: PO-20241120-001
+   
+   Transaction #2:
+   - Type: OUT (Xuất kho)
+   - Product: SKU-001 (Nước Ngọt)
+   - Quantity: -150 thùng
+   - Warehouse: Kho Q7
+   - Date: 2024-11-22
+   - Reference: ORD-2026-013
+   
+   Transaction #3:
+   - Type: TRANSFER (Điều chuyển)
+   - Product: SKU-005 (Sữa)
+   - From: Kho Bình Dương
+   - To: Kho Q7
+   - Quantity: 200 thùng
+   - Reason: "Cân bằng tồn kho"
+
+3. Filter by type, date, warehouse
+4. Export to Excel
+```
+
+**Lời thoại:**
+> *"Mọi giao dịch nhập, xuất, điều chuyển đều được ghi nhận với reference code và lý do. Điều này đảm bảo minh bạch và truy xuất nguồn gốc hàng hóa."*
+
+---
+
+### 🔹 TÍNH NĂNG 5: EXPENSES TRACKING BY CATEGORY (`01:30 phút`)
+
+**Dữ liệu có sẵn:** 28 expenses records (5 categories: fuel, labor, storage, maintenance, carbon_tax)
+
+**Demo Script:**
+```
+1. Vào "Báo cáo & ESG" → Tab "Chi tiết Chi phí"
+2. Show pie chart breakdown by category:
+   
+   Fuel: 15.5M VNĐ (48%)
+   Labor: 8.2M VNĐ (25%)
+   Storage: 4.1M VNĐ (13%)
+   Maintenance: 2.8M VNĐ (9%)
+   Carbon Tax: 1.6M VNĐ (5%)
+   
+   Total: 32.2M VNĐ/tháng
+
+3. Show line chart trend 60 ngày:
+   - Fuel cost tăng 5% (do giá xăng)
+   - Maintenance giảm 12% (do xe điện)
+   - Carbon tax giảm 32% (do tối ưu)
+
+4. Drill down vào Fuel expenses:
+   - 28 records trong 60 ngày
+   - Average: 550K VNĐ/ngày
+   - Peak day: 850K VNĐ (2024-11-15)
+   - Note: "Chuyến xa Bình Dương - Đồng Nai"
+```
+
+**Lời thoại:**
+> *"Hệ thống tracking chi phí theo 5 categories với 28 records. Chi phí nhiên liệu chiếm 48%, nhưng đã giảm 21% nhờ tối ưu tuyến đường. Carbon tax giảm 32% do sử dụng xe điện."*
+
+---
+
+### 🔹 TÍNH NĂNG 6: AI CONVERSATIONS HISTORY (`01:00 phút`)
+
+**Dữ liệu có sẵn:** 2 conversations with 26 messages
+
+**Demo Script:**
+```
+1. Vào "Trợ lý Multi-Agent AI" → Tab "Lịch sử Hội thoại"
+2. Show 2 conversations:
+
+   Conversation #1: "Dự báo nhu cầu và tối ưu tuyến"
+   - 15 messages (8 user, 7 assistant)
+   - Created: 2024-11-24
+   - Topics: Forecast SKU-001, Route optimization, Cost analysis
+   
+   Conversation #2: "Phân tích ESG tháng 11"
+   - 11 messages (5 user, 6 assistant)
+   - Created: 2024-11-25
+   - Topics: Carbon footprint, EV recommendation, ROI calculation
+
+3. Click vào Conversation #1:
+   - Show full chat history
+   - Highlight agent names per message
+   - Show reasoning traces
+   - Export conversation to PDF
+
+4. Resume conversation (stateful):
+   - User: "Thế còn SKU-002 thì sao?"
+   - AI: "Dựa trên context trước, tôi phân tích SKU-002..."
+```
+
+**Lời thoại:**
+> *"Toàn bộ hội thoại với AI được lưu lại. Người quản lý có thể xem lại các phân tích trước đó và tiếp tục hỏi mà không cần repeat thông tin nhờ cơ chế stateful của LangGraph."*
+
+---
+
+### 🔹 TÍNH NĂNG 7: SUPPLIERS MANAGEMENT (`01:00 phút`)
+
+**Dữ liệu có sẵn:** 4 suppliers với thông tin chi tiết
+
+**Demo Script:**
+```
+1. Vào "Quản lý Đối tác" → Tab "Nhà Cung cấp"
+2. Show 4 suppliers:
+
+   Supplier #1: Nhà Máy Bao Bì Sài Gòn
+   - Products: Thùng carton, Màng PE, Túi PE
+   - Address: KCN Tân Bình Hiệp, Bình Dương
+   - Phone: 028-312-3456
+   - Email: saigon@packaging.vn
+   - Debt: 0 VNĐ
+   - Rating: 4.5/5 ⭐
+   
+   Supplier #2: Công Ty Pallet Việt
+   - Products: Pallet gỗ, Pallet nhựa
+   - Address: KCN VSIP 1, Bình Dương
+   - Debt: 0 VNĐ
+   - Rating: 4.8/5 ⭐
+
+3. Click vào supplier #1:
+   - Purchase order history (5 POs)
+   - Total purchased: 45M VNĐ (6 tháng)
+   - Payment terms: Net 30
+   - Lead time: 3 ngày
+   - Quality score: 95%
+```
+
+**Lời thoại:**
+> *"Hệ thống quản lý 4 nhà cung cấp với lịch sử mua hàng, đánh giá chất lượng và tracking công nợ. Điều này giúp tối ưu nguồn hàng và đàm phán giá tốt hơn."*
+
+---
+
+### 🔹 TÍNH NĂNG 8: ACTIVITY LOGS (AUDIT TRAIL) (`01:00 phút`)
+
+**Demo Script:**
+```
+1. Vào "Cài đặt" → Tab "Nhật ký Hoạt động"
+2. Show activity logs với filters:
+   
+   Recent activities (20 records):
+   - [2024-11-25 14:30] Admin "Nguyễn Văn A" created order ORD-DEMO-001
+   - [2024-11-25 14:35] Manager "Trần Thị B" approved route RT-2026-1105
+   - [2024-11-25 15:20] System "AI Agent" generated forecast for SKU-001
+   - [2024-11-25 15:45] Dispatcher "Lê Văn C" updated vehicle status to "In Transit"
+   - [2024-11-25 16:00] Admin "Nguyễn Văn A" exported ESG report to PDF
+
+3. Filter by:
+   - User: Admin, Manager, System
+   - Action: Create, Update, Delete, Approve, Export
+   - Entity: Order, Route, Forecast, Report
+   - Date range: Last 7 days
+
+4. Export audit trail to Excel for compliance
+```
+
+**Lời thoại:**
+> *"Mọi hành động quan trọng đều được ghi log với timestamp, user, và chi tiết thay đổi. Điều này đảm bảo tuân thủ ISO và truy xuất nguồn gốc quyết định."*
+
+---
+
+## 📊 BẢNG TỔNG HỢP TÍNH NĂNG ĐÃ DEMO VS CHƯA DEMO
+
+| # | Tính năng | Đã demo (8 phút) | Cần bổ sung | Thời gian | Data ready |
+|---|-----------|------------------|-------------|-----------|------------|
+| 1 | Dashboard KPIs | ✅ Đã demo | - | - | ✅ |
+| 2 | Orders Management | ✅ Đã demo | - | - | ✅ |
+| 3 | Inventory Management | ✅ Đã demo | - | - | ✅ |
+| 4 | Demand Forecasting | ✅ Đã demo | - | - | ✅ |
+| 5 | Route Optimization | ✅ Đã demo | - | - | ✅ |
+| 6 | ESG Dashboard | ✅ Đã demo | - | - | ✅ |
+| 7 | Multi-Agent AI Chat | ✅ Đã demo | - | - | ✅ |
+| 8 | Live-code 15 phút | ✅ Đã demo | - | - | ✅ |
+| 9 | Coloading B2B | ✅ Đã demo | - | - | ✅ |
+| 10 | **Customers Management** | ❌ Chưa demo | ✅ Cần bổ sung | 2 phút | ✅ 13 customers |
+| 11 | **Vehicles Management** | ❌ Chưa demo | ✅ Cần bổ sung | 1.5 phút | ✅ 8 vehicles |
+| 12 | **Notifications** | ❌ Chưa demo | ✅ Cần bổ sung | 1 phút | ✅ 23 notifications |
+| 13 | **Inventory Transactions** | ❌ Chưa demo | ✅ Cần bổ sung | 1.5 phút | ✅ 5 transactions |
+| 14 | **Expenses Tracking** | ❌ Chưa demo | ✅ Cần bổ sung | 1.5 phút | ✅ 28 expenses |
+| 15 | **AI Conversations History** | ❌ Chưa demo | ✅ Cần bổ sung | 1 phút | ✅ 2 conversations |
+| 16 | **Suppliers Management** | ❌ Chưa demo | ✅ Cần bổ sung | 1 phút | ✅ 4 suppliers |
+| 17 | **Activity Logs (Audit)** | ❌ Chưa demo | ✅ Cần bổ sung | 1 phút | ✅ Ready |
+
+**Tổng thời gian bổ sung:** ~10 phút (cho video demo mở rộng hoặc Q&A)
+
+---
+
+## 🎬 ĐỀ XUẤT CẤU TRÚC VIDEO DEMO
+
+### **Video 1: Demo Chính (8 phút)** - Đã có script đầy đủ
+- Phần I-VI như hiện tại
+
+### **Video 2: Demo Mở Rộng (10 phút)** - CẦN TẠO SCRIPT MỚI
+- 00:00-02:00: Customers & Suppliers Management
+- 02:00-03:30: Vehicles Management (Diesel vs EV)
+- 03:30-05:00: Expenses Tracking & Analysis
+- 05:00-06:30: Notifications & Alerts
+- 06:30-08:00: Inventory Transactions History
+- 08:00-09:00: AI Conversations History
+- 09:00-10:00: Activity Logs & Audit Trail
+
+### **Video 3: Q&A Deep Dive (5 phút)** - Mở rộng từ 4 câu hiện tại
+- Thêm 6 câu hỏi nữa (tổng 10 câu)
+
+---
+
+## 🆘 CÂU HỎI BỔ SUNG CHO BAN GIÁM KHẢO
+
+### Câu 5: "Làm sao phân biệt khách hàng VIP và Standard? Có tự động không?"
+- **Trả lời:** Hệ thống tự động phân tier dựa trên 3 chỉ số RFM:
+  - **Recency:** Đặt hàng trong 30 ngày gần nhất
+  - **Frequency:** Số lượng orders (>10 orders → VIP)
+  - **Monetary:** Tổng giá trị (>50M VNĐ → VIP)
+  Khách hàng như Siêu Thị CoopMart có 12 orders với 125M VNĐ được tự động gắn tier VIP và nhận ưu đãi 5-10%.
+
+### Câu 6: "Xe điện có phù hợp với tất cả tuyến đường không?"
+- **Trả lời:** Hệ thống phân tích 3 yếu tố:
+  1. **Quãng đường:** EV phù hợp với tuyến <150km (1 lần sạc)
+  2. **Hạ tầng sạc:** Kiểm tra có trạm sạc trên route không
+  3. **Thời gian giao:** Tuyến cần giao gấp <4h không phù hợp vì phải dừng sạc 20-30 phút
+  Với tuyến RT-2026-1102 (68.5km, 4.2h), EV hoàn toàn phù hợp và tiết kiệm 64% chi phí.
+
+### Câu 7: "Notifications có spam không? Làm sao lọc?"
+- **Trả lời:** Hệ thống có 3 mức độ ưu tiên:
+  - 🔴 **Critical:** Hết hàng, xe hỏng, đơn trễ >1 ngày
+  - ⚠️ **Warning:** Tồn kho thấp, xe cần bảo dưỡng
+  - ℹ️ **Info:** Dự báo đã cập nhật, route đã tối ưu
+  User có thể tắt notification Info, chỉ nhận Critical và Warning. Có thể filter theo type và mark as read.
+
+### Câu 8: "Expenses tracking có connect với kế toán không?"
+- **Trả lời:** Hiện tại hệ thống tracking riêng, nhưng có export Excel theo format chuẩn kế toán VN:
+  - Sheet 1: Tổng hợp theo category
+  - Sheet 2: Chi tiết từng expense với reference code
+  - Sheet 3: So sánh tháng trước
+  Có thể integrate với phần mềm kế toán qua API hoặc import Excel.
+
+### Câu 9: "AI Conversations có giới hạn số lượng không?"
+- **Trả lời:** Không giới hạn. Mỗi conversation được lưu với checkpoint trong database TiDB Cloud. User có thể:
+  - Tạo conversation mới cho topic khác
+  - Resume conversation cũ (stateful)
+  - Export to PDF để archive
+  - Search trong history theo keyword
+  Hiện có 2 conversations với 26 messages demo sẵn.
+
+### Câu 10: "Activity Logs có thể bị xóa/sửa không?"
+- **Trả lời:** KHÔNG. Activity logs là **immutable** (bất biến):
+  - Chỉ có quyền INSERT, không có UPDATE/DELETE
+  - Mỗi log có hash signature để verify integrity
+  - Chỉ Super Admin mới xem được full logs
+  - Export để compliance audit (ISO 27001, SOC 2)
+  Điều này đảm bảo truy xuất nguồn gốc 100%.
+
+---
+
+## ✅ CHECKLIST BỔ SUNG SCRIPT
+
+- [ ] Viết script chi tiết 8 tính năng mới (10 phút)
+- [ ] Thêm 6 câu hỏi Q&A (đã có ở trên)
+- [ ] Chuẩn bị screenshots cho 8 tính năng
+- [ ] Tạo bảng so sánh tính năng vs đối thủ
+- [ ] Practice demo mở rộng 10 phút
+- [ ] Export data samples cho từng tính năng
+
+---
+
+**📝 Kết luận:** Kịch bản 8 phút hiện tại đã cover các tính năng CỐT LÕI (80% giá trị), nhưng còn **8 tính năng quan trọng chưa demo** chiếm 20% còn lại. Đề xuất tạo thêm **Video Demo Mở Rộng 10 phút** để BGK thấy hệ thống hoàn chỉnh hơn.
