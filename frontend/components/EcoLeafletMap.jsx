@@ -137,7 +137,8 @@ function EcoLeafletMap({
     overlayGroupRef.current = L.layerGroup().addTo(map);
 
     const t1 = setTimeout(() => map.invalidateSize(), 150);
-    const t2 = setTimeout(() => map.invalidateSize(), 550);
+    const t2 = setTimeout(() => map.invalidateSize(), 600);
+    const t3 = setTimeout(() => map.invalidateSize(), 1200);
     const onWinResize = () => {
       try { map.invalidateSize({ animate: false }); } catch { }
     };
@@ -149,11 +150,16 @@ function EcoLeafletMap({
         try { map.invalidateSize({ animate: false }); } catch { }
       });
       ro.observe(containerRef.current);
+      // Quan sát cả phần tử cha để bắt được khi grid layout thay đổi
+      if (containerRef.current.parentElement) {
+        ro.observe(containerRef.current.parentElement);
+      }
     }
 
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
+      clearTimeout(t3);
       window.removeEventListener('resize', onWinResize);
       if (ro) ro.disconnect();
       map.remove();
@@ -175,6 +181,16 @@ function EcoLeafletMap({
       }
     });
   }, [theme]);
+
+  // 2a. Gọi invalidateSize mỗi khi map trở nên visible (sau khi VRP data load xong và panel hiện ra)
+  useEffect(() => {
+    const map = mapObjRef.current;
+    if (!map) return;
+    const t1 = setTimeout(() => { try { map.invalidateSize(); } catch { } }, 50);
+    const t2 = setTimeout(() => { try { map.invalidateSize(); } catch { } }, 300);
+    const t3 = setTimeout(() => { try { map.invalidateSize(); } catch { } }, 800);
+    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
+  }, [resolvedHeight, dataSignature]);
 
   // 2b. Tự động khớp lộ trình theo đường bộ thực tế (OSRM qua backend cache) khi route chưa có geometry sẵn
   useEffect(() => {
@@ -411,7 +427,7 @@ function EcoLeafletMap({
         <div
           ref={containerRef}
           className={`${heightClass} ${themeExtraClass} w-full max-w-full overflow-hidden relative z-0`}
-          style={{ height: resolvedHeight || '300px', maxHeight: resolvedHeight || '300px', minHeight: '220px', width: '100%', maxWidth: '100%', position: 'relative', overflow: 'hidden' }}
+          style={{ height: resolvedHeight || '300px', maxHeight: resolvedHeight || '300px', minHeight: '220px', width: '100%', maxWidth: '100%', position: 'relative', overflow: 'hidden', display: 'block' }}
         ></div>
       </div>
     </div>
