@@ -65,10 +65,14 @@ function routeCoordKey(depot, stops) {
 
 function parseHeightPx(heightClass) {
   if (!heightClass) return '300px';
+  // Ưu tiên lấy h-[Npx] cuối cùng (loại bỏ clamp, dvh, vh, %)
   const matches = [...String(heightClass).matchAll(/h-\[(\d+)px\]/g)];
   if (matches.length > 0) {
     return `${matches[matches.length - 1][1]}px`;
   }
+  // Fallback: tìm số nguyên đầu tiên trong string
+  const numMatch = String(heightClass).match(/(\d{3,})/);
+  if (numMatch) return `${numMatch[1]}px`;
   return '300px';
 }
 

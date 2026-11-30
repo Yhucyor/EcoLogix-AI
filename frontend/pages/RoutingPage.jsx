@@ -431,7 +431,7 @@ function RoutingView({ user, showToast, onRefreshHeader }) {
                 depot={activeMapProps.depot}
                 routes={routingMapRoutes}
                 showRestrictedZone={enforceTw}
-                heightClass="h-[290px] sm:h-[360px] lg:h-[clamp(380px,54dvh,540px)]"
+                heightClass="h-[480px]"
                 defaultTheme="osm"
                 openDepotPopup={true}
               />
