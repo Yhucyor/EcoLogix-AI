@@ -6,12 +6,35 @@
 
 ---
 
-## 🔹 BƯỚC 1 — ĐĂNG NHẬP & DASHBOARD (`00:00 – 00:40`)
+## 👥 4 VAI TRÒ TRONG HỆ THỐNG (RBAC)
 
-**Thao tác:** Vào trang đăng nhập → chọn **"Đăng nhập nhanh: Manager"**
+> **Tài khoản demo — tất cả dùng mật khẩu `password123`**
+
+| Vai trò | Email | Quyền hạn | Thao tác được phép |
+|---------|-------|-----------|-------------------|
+| **Manager** | nguyen.van.a@ecologix.vn | READ, WRITE, OPTIMIZE, EXPORT, SETTINGS | Toàn bộ: xem, tạo đơn, chạy VRP, xuất báo cáo, đổi cấu hình |
+| **Dispatcher** | thuy.nguyen@abc.com | READ, WRITE_ORDERS, DISPATCH, OPTIMIZE | Tạo/điều phối đơn hàng & xe; **không** xem tài chính, không đổi cấu hình |
+| **Auditor** | tuan.tran@ecologix.vn | READ, EXPORT_ESG, FINANCIAL | Chỉ xem & xuất báo cáo ESG/tài chính; **không** tạo đơn, không chạy VRP |
+| **Admin** | admin@ecologix.vn | ALL | Mọi quyền + quản lý user, đổi RBAC |
+
+---
+
+## 🎬 KỊCH BẢN DEMO PHÂN VAI TRÒ — 3 PHẦN
+
+### PHẦN A: DEMO MANAGER (người dẫn chính — 5 phút)
+### PHẦN B: SWITCH sang DISPATCHER — thấy ngay sự khác biệt (1.5 phút)
+### PHẦN C: SWITCH sang AUDITOR — chỉ thấy báo cáo (1 phút)
+
+---
+
+## 🔹 PHẦN A — DEMO MANAGER (`00:00 – 05:00`)
+
+## 🔹 BƯỚC 1 — ĐĂNG NHẬP MANAGER & DASHBOARD (`00:00 – 00:40`)
+
+**Thao tác:** Vào trang đăng nhập → click **"Manager →"** trong mục *Đăng nhập nhanh Tài khoản Demo*
 
 **Nói:**
-> *"Người quản lý logistics đăng nhập vào EcoLogix AI. Ngay trên Dashboard, 4 chỉ số cốt lõi hiện ra tức thời: lượng CO₂ đã giảm, chi phí đã tiết kiệm, số đơn đang vận chuyển và hiệu suất tồn kho — tất cả theo thời gian thực."*
+> *"Hệ thống có 4 vai trò phân quyền rõ ràng. Tôi bắt đầu với vai trò **Manager** — người có toàn quyền vận hành. Ngay trên Dashboard, 4 chỉ số cốt lõi hiện ra tức thời: lượng CO₂ đã giảm, chi phí đã tiết kiệm, số đơn đang vận chuyển và hiệu suất tồn kho."*
 
 **Điểm nhấn:** Lướt tay qua 4 thẻ KPI → biểu đồ xu hướng chi phí → bản đồ tuyến vận chuyển.
 
@@ -111,28 +134,95 @@
 
 **Thao tác:**
 1. Vào **Cài đặt → Live-Code 15 phút**
-2. Chỉ vào 4 ô thông số đang hiển thị:
-   - Giá xăng: **23.500 đ/lít**
-   - Thuế carbon: **500 đ/kg CO₂**
-   - Tải trọng tối đa: **1.500 kg**
-   - Giờ cấm tải: **16:00 – 18:00**
+2. Chỉ vào 4 ô thông số:
+   - Giá xăng: **23.500 đ/lít** | Thuế carbon: **500 đ/kg CO₂**
+   - Tải trọng tối đa: **1.500 kg** | Giờ cấm tải: **16:00 – 18:00**
 3. **Thay đổi trực tiếp:** Giá xăng → **27.025** (tăng 15%) → bấm **Cập nhật**
-4. Quay lại VRP → bấm **Chạy thử AI** lại → chi phí chuyến tăng từ 547.323 đ → **~580.000 đ**
-5. Lướt nhanh qua bảng **Phân quyền RBAC** (Admin / Manager / Dispatcher / Auditor)
+4. Quay lại VRP → bấm **Chạy thử AI** → chi phí tăng 547.323 đ → **~580.000 đ**
 
 **Nói:**
-> *"Đây là điểm khác biệt lớn nhất: hệ thống được thiết kế cho phép thay đổi tham số kinh tế trực tiếp — không cần lập trình. Giả sử Ban Giám khảo hỏi: giá xăng tăng 15% thì chi phí thay đổi thế nào? Tôi nhập 27.025 đồng, bấm cập nhật, chạy lại VRP — kết quả mới ra ngay sau 2 giây. Hệ thống cũng phân quyền 4 cấp rõ ràng: chỉ Manager trở lên mới duyệt được đề xuất của AI."*
+> *"BGK hỏi: giá xăng tăng 15% thì sao? Tôi nhập 27.025, bấm cập nhật, chạy lại VRP — kết quả mới ra ngay 2 giây. Đây là Live-Code: thay tham số kinh tế trực tiếp, không cần lập trình."*
 
 ---
 
-## 🏁 KẾT THÚC (`07:00 – 08:00`)
+## 🔹 PHẦN B — SWITCH SANG DISPATCHER (`07:00 – 08:30`)
+
+> **Mục tiêu:** Cho BGK thấy CÙNG hệ thống, nhưng giao diện bị giới hạn rõ rệt
+
+**Thao tác:**
+1. Đăng xuất → trang Login → click **"Dispatcher →"** (thuy.nguyen@abc.com)
+2. Vào **Cài đặt** → chỉ vào banner vàng: *"🛡 Chế độ chỉ xem (Dispatcher): Chỉ Admin/Manager mới chỉnh được"*
+3. Thử bấm nút **"Ghi vào config & Tính lại độ nhạy"** → nút bị `disabled`, mờ đi
+4. Sang tab **Phân quyền RBAC** → tất cả dropdown role bị `disabled`
+5. Vào **Báo cáo** → **không thấy** tab tài chính chi tiết
+6. Vào **Đơn hàng** → vẫn **tạo được đơn hàng mới** (quyền DISPATCH) ✅
+7. Vào **VRP** → vẫn **chạy được tối ưu lộ trình** ✅
 
 **Nói:**
-> *"Trong 7 phút vừa rồi, chúng ta đã đi qua một vòng nghiệp vụ hoàn chỉnh: từ kiểm kho, tạo đơn, dự báo nhu cầu, tối ưu lộ trình, ghép chuyến, xuất báo cáo ESG đến điều chỉnh tham số live. EcoLogix AI không chỉ tự động hóa 80% công việc lập kế hoạch — mà còn gắn mỗi quyết định vận hành với bài toán chi phí và phát thải. Đó là cách chúng em đưa AI vào kinh tế thực tế."*
+> *"Đây là tài khoản Dispatcher — Thùy Nguyễn, nhân viên điều phối đội xe. Cô ấy vào Cài đặt thấy ngay thông báo chế độ chỉ xem: nút Live-Code và phân quyền RBAC đều bị khoá. Nhưng cô ấy vẫn tạo đơn hàng và chạy tối ưu VRP được — đúng với vai trò điều phối thực tế."*
 
 ---
 
-## ⚡ BẢNG TÓM TẮT SỐ LIỆU KÉP ĐỂ NHỚ
+## 🔹 PHẦN C — SWITCH SANG AUDITOR (`08:30 – 09:30`)
+
+> **Mục tiêu:** Vai trò chỉ đọc — thấy ESG/tài chính nhưng không can thiệp vận hành
+
+**Thao tác:**
+1. Đăng xuất → click **"Auditor →"** (tuan.tran@ecologix.vn)
+2. Vào **Báo cáo & ESG** → thấy đầy đủ: chi phí 5 tháng, kiểm toán CO₂, Green Score 95.2% ✅
+3. Bấm **Tải Báo cáo PDF** → tải được ✅
+4. Thử vào **Tối ưu VRP** → bấm **Chạy thử AI** → thông báo lỗi 403: *"Vai trò 'Auditor' không có quyền"* ❌
+5. Thử vào **Đơn hàng → Tạo đơn mới** → form bị disabled ❌
+6. Vào **Cài đặt** → banner vàng hiện, mọi nút chỉnh sửa đều mờ ❌
+
+**Nói:**
+> *"Auditor — Tuấn Trần, kiểm toán viên ESG. Anh ấy xem và xuất được toàn bộ báo cáo tài chính, kiểm toán CO₂. Nhưng khi thử chạy VRP hay tạo đơn, hệ thống trả về lỗi 403 ngay lập tức — không phải ẩn nút, mà backend thực sự chặn ở API level. Đây là RBAC thực chất, không chỉ là ẩn giao diện."*
+
+---
+
+## 🏁 KẾT THÚC (`09:30 – 10:00`)
+
+**Nói:**
+> *"Trong vừa rồi, chúng ta thấy 3 vai trò khác nhau trên cùng một hệ thống: Manager toàn quyền, Dispatcher chỉ vận hành, Auditor chỉ kiểm toán. Và Admin ở cấp cao nhất có thể thay đổi vai trò của bất kỳ ai trong tab Phân quyền RBAC. EcoLogix AI không chỉ tự động hóa 80% quy trình — mà còn đảm bảo đúng người, đúng quyền, đúng thời điểm."*
+
+---
+
+## ⚡ BẢNG TÓM TẮT — TIMELINE HOÀN CHỈNH
+
+| Phần | Nội dung | Thời gian | Vai trò |
+|------|----------|-----------|---------|
+| **PHẦN A** | Demo nghiệp vụ 7 bước | 00:00 – 07:00 | **Manager** |
+| Bước 1 | Dashboard KPIs | 00:00 – 00:40 | Manager |
+| Bước 2 | Kiểm kho + Tạo đơn | 00:40 – 01:50 | Manager |
+| Bước 3 | Dự báo + AI Chat | 01:50 – 02:50 | Manager |
+| Bước 4 | Tối ưu VRP | 02:50 – 03:30 | Manager |
+| Bước 5 | So sánh + Lưu tuyến | 03:30 – 04:20 | Manager |
+| Bước 6 | Ghép chuyến B2B | 04:20 – 05:00 | Manager |
+| Bước 7 | Báo cáo ESG + PDF | 05:00 – 05:50 | Manager |
+| Bước 8 | Live-code tham số | 05:50 – 07:00 | Manager |
+| **PHẦN B** | Switch → Dispatcher | 07:00 – 08:30 | **Dispatcher** |
+| **PHẦN C** | Switch → Auditor | 08:30 – 09:30 | **Auditor** |
+| **Kết thúc** | Tổng kết | 09:30 – 10:00 | — |
+
+---
+
+## 🔑 MA TRẬN QUYỀN HẠN — CHI TIẾT
+
+| Chức năng | Manager ✅ | Dispatcher | Auditor | Admin |
+|-----------|-----------|------------|---------|-------|
+| Xem Dashboard | ✅ | ✅ | ✅ | ✅ |
+| Tạo / sửa đơn hàng | ✅ | ✅ | ❌ | ✅ |
+| Chạy tối ưu VRP | ✅ | ✅ | ❌ | ✅ |
+| Ghép chuyến B2B | ✅ | ✅ | ❌ | ✅ |
+| Xem báo cáo tài chính | ✅ | ❌ | ✅ | ✅ |
+| Xuất PDF / Excel ESG | ✅ | ❌ | ✅ | ✅ |
+| Live-code tham số | ✅ | ❌ | ❌ | ✅ |
+| Đổi cấu hình AI Key | ✅ | ❌ | ❌ | ✅ |
+| Phân quyền RBAC user | ❌ | ❌ | ❌ | ✅ |
+
+> **Lưu ý kỹ thuật:** RBAC được kiểm tra ở **API level** (backend `require_roles()`), không chỉ ẩn nút UI — Auditor gọi thẳng API VRP vẫn nhận 403.
+
+---
 
 | Chỉ số | Trước | Sau AI | Giảm |
 |--------|-------|--------|------|
