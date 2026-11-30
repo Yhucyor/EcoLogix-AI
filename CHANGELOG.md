@@ -97,7 +97,7 @@ GitHub (main)
 - **Deployment:** Railway, Vercel, Docker
 
 ### Team
-- **Lead Developer:** Nguyen Trong Thanh (@Yhucyor)
+- **Lead Developer:** Nguyen Trong Thuc (@Yhucyor)
 - **Institution:** Ho Chi Minh University of Technology and Education (HCMUTE)
 - **Competition:** AI in Economics 2026
 

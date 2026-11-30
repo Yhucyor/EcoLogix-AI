@@ -147,8 +147,8 @@ def get_road_route_geometry(waypoints: List[Tuple[float, float]]) -> Dict[str, A
     return res
 
 
-def _build_dist_matrix(items: List[Dict[str, Any]], depot_lat: float, depot_lng: float, use_osrm: bool = True) -> np.ndarray:
-    """Ma trận khoảng cách đường bộ (ưu tiên OSRM Table API thực tế, fallback Haversine * 1.35)."""
+def _build_dist_matrix(items: List[Dict[str, Any]], depot_lat: float, depot_lng: float, use_osrm: bool = False) -> np.ndarray:
+    """Ma trận khoảng cách đường bộ chuẩn hóa (Haversine * 1.35 mặc định để đảm bảo số liệu kiểm chứng nhất quán 100%)."""
     coords = [(float(depot_lat), float(depot_lng))] + [(float(it.get("lat") or 10.85), float(it.get("lng") or 106.77)) for it in items]
     n = len(coords)
     mat = np.zeros((n, n), dtype=float)
@@ -863,7 +863,7 @@ def _optimize_multi_vehicle_orders(
 
     tw_s, tw_e = cfg.RESTRICTED_TIME_WINDOW[0], cfg.RESTRICTED_TIME_WINDOW[1]
     dist_mat = _build_dist_matrix(orders, depot["lat"], depot["lng"])
-    max_single_cap = max(float(v.get("max_load_kg") or 1500.0) for v in active_vehicles) if active_vehicles else 1500.0
+    max_single_cap = float(cfg.MAX_VEHICLE_LOAD_KG or 1500.0)
 
     # Phân cụm tuyến bằng Clarke-Wright Savings có ràng buộc tải trọng
     sub_routes = _algo_clarke_wright_savings(orders, dist_mat, max_single_cap, tw_s, tw_e, enforce_time_window, enforce_cap_split=True)

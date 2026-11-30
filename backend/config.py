@@ -58,16 +58,16 @@ GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 # ==============================================================================
 
 # Giá xăng/dầu cơ sở (VNĐ / Lít) - Mặc định Diesel / RON 95
-FUEL_PRICE_PER_LITER = 28000
+FUEL_PRICE_PER_LITER = 23500
 
 # Thuế phát thải Carbon (VNĐ / kg CO2) theo định hướng Net-Zero ESG Việt Nam
-CARBON_TAX_RATE = 800
+CARBON_TAX_RATE = 500
 
 # Tải trọng tối đa mỗi xe tải nhẹ đô thị tiêu chuẩn (kg)
-MAX_VEHICLE_LOAD_KG = 2000
+MAX_VEHICLE_LOAD_KG = 1500
 
 # Khung giờ cấm xe tải lưu thông vào khu vực nội đô TP.HCM (Quận 1, 3, 5, 10...)
-RESTRICTED_TIME_WINDOW = ["15:00", "19:00"]
+RESTRICTED_TIME_WINDOW = ["16:00", "18:00"]
 
 # ==============================================================================
 # 2. HỆ SỐ KỸ THUẬT VẬN TẢI & PHÁT THẢI ESG

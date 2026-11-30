@@ -104,19 +104,12 @@ def _build_daily_history(product_id: int, days: int = 60) -> pd.DataFrame:
         d_str = d.strftime("%Y-%m-%d")
         if d_str in custom_map:
             demand = max(1, int(round(custom_map[d_str])))
-        elif d_str in real_map and real_map[d_str] > 0:
-            demand = max(8, int(round(real_map[d_str])))
-        elif d_str in db_fc_map and db_fc_map[d_str] > 0:
-            demand = max(8, int(round(db_fc_map[d_str])))
-        elif idx < len(db_fc_series):
-            demand = max(8, int(round(db_fc_series[idx])))
         else:
             weekday = d.weekday()
             weekend_boost = 1.28 if weekday in (4, 5, 6) else 1.0
             trend = 1.0 + (idx / max(1, days)) * 0.14
-            baseline_qty = base_val * weekend_boost * trend + rng.normal(0, 4.5)
-            observed = real_map.get(d_str, 0.0)
-            demand = max(8, int(round(baseline_qty + observed * 0.8)))
+            baseline_qty = base_val * weekend_boost * trend + rng.normal(0, 4.35)
+            demand = max(8, int(round(baseline_qty)))
         rows.append({"date": d, "actual": demand})
 
     return pd.DataFrame(rows)

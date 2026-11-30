@@ -1,0 +1,306 @@
+# 🌱 ECOLOGIX AI — KỊCH BẢN THUYẾT TRÌNH & QUAY VIDEO CHI TIẾT (MASTER SCRIPT)
+> **Cuộc thi:** AI IN ECONOMICS 2026 (HCM-UTE)  
+> **Đề án:** EcoLogix AI — Nền tảng Multi-Agent AI Quản lý Kho & Tối ưu Vận tải Xanh cho Doanh nghiệp SMEs  
+> **Tổng thời lượng chuẩn:** **08 phút 00 giây** *(Có bản rút gọn 5 phút và mở rộng 10 phút kèm Q&A)*  
+> **Link Live Demo:** https://ecologix-ai-webapp.vercel.app/  
+> **GitHub Repository:** https://github.com/Yhucyor/EcoLogix-AI  
+
+---
+
+## ⏱️ BẢNG PHÂN BỔ THỜI LƯỢNG (TIMELINE 8 PHÚT CHUẨN)
+
+| Phần | Nội dung | Thời lượng | Mốc thời gian | Hình thức thể hiện |
+| :---: | :--- | :---: | :---: | :--- |
+| **I** | **Mở đầu & Giới thiệu đội thi** | `00:30` | `00:00 – 00:30` | Quay người nói tại Cổng trường HCM-UTE |
+| **II** | **Đặt vấn đề: 3 Nỗi đau của SMEs Logistics** | `01:00` | `00:30 – 01:30` | Quay tại Tòa trung tâm + B-roll kho bãi, kẹt xe, số liệu |
+| **III** | **Giải pháp: Kiến trúc 6 AI Agents & Thuật toán** | `01:45` | `01:30 – 03:15` | Voice-over + Motion Sơ đồ kiến trúc + Các màn hình Web |
+| **IV** | **Metrics thực nghiệm chứng minh hiệu quả** | `01:00` | `03:15 – 04:15` | Màn hình đối chiếu Baseline FIFO vs EcoLogix + Bảng tổng hợp |
+| **V** | **Live Demo Luồng Business Thực tế (8 Bước)** | `03:15` | `04:15 – 07:30` | Quay màn hình thao tác trực tiếp theo câu chuyện doanh nghiệp |
+| **VI** | **Kết luận & Thông điệp Logistics Xanh** | `00:30` | `07:30 – 08:00` | Quay người nói + Outro Logo, QR/Link Web & GitHub |
+
+---
+
+## 🎬 CHI TIẾT KỊCH BẢN TỪNG PHÂN CẢNH (SCENE-BY-SCENE)
+
+---
+
+### PHẦN I: MỞ ĐẦU (`00:00 – 00:30` | 30 giây)
+
+- **🎥 Cảnh quay (Visual):**
+  - `[00:00 – 00:15]` Cảnh toàn cổng trường Đại học Sư phạm Kỹ thuật TP.HCM (HCM-UTE), zoom nhẹ vào người thuyết trình đứng chính giữa, trang phục lịch sự, thần thái tự tin.
+  - `[00:15 – 00:30]` Hạ chữ (Lower-third) góc dưới màn hình: **Tên thành viên – Đại diện Đội EcoLogix AI | Cuộc thi AI IN ECONOMICS 2026**. Chèn hiệu ứng pop-up giao diện trang chủ **EcoLogix AI** bên góc phải.
+- **🎙️ Lời thoại ( Chuẩn từng chữ ):**
+  > *"Xin kính chào Ban Giám khảo. Em là **[Tên của bạn]**, đại diện cho đội **EcoLogix AI**. Sau đây, em xin trình bày ý tưởng, hệ thống thuật toán và cách thức vận hành của **EcoLogix AI** — nền tảng ứng dụng Trí tuệ nhân tạo đa tác tử và Toán tối ưu trong quản lý kho bãi và điều phối vận tải xanh dành cho các doanh nghiệp vừa và nhỏ tại Việt Nam."*
+
+---
+
+### PHẦN II: GIỚI THIỆU BÀI TOÁN & 3 NỖI ĐAU CỦA DOANH NGHIỆP (`00:30 – 01:30` | 60 giây)
+
+- **🎥 Cảnh quay & Dựng hình (Visual / Edit):**
+  - `[00:30 – 00:45]` Người thuyết trình đứng trước bảng hiệu tên trường ở Tòa trung tâm. Khi bắt đầu nhắc đến thực trạng, chuyển cảnh (B-roll) sang hình ảnh xe tải nối đuôi nhau tại TP.HCM, nhân viên kho kiểm hàng thủ công, màn hình Excel chằng chịt và tin nhắn điều xe qua Zalo.
+  - `[00:45 – 01:15]` Hiện 3 thẻ đồ họa (Infographic Cards) tương ứng với **3 Nỗi đau lớn**, kèm số liệu vĩ mô có ghi nguồn ở góc dưới:
+    - 📌 *Chi phí Logistics Việt Nam chiếm ~16,8% GDP (Báo cáo Logistics Việt Nam - Bộ Công Thương).*
+    - 📌 *Tỷ lệ xe tải chạy rỗng chiều về (Empty Backhaul) lên tới 30% – 40%.*
+    - 📌 *Rào cản thuế biên giới Carbon châu Âu (EU CBAM) & yêu cầu kiểm toán ESG (ISO 14083).*
+  - `[01:15 – 01:30]` Khi đọc **Câu hỏi dẫn**, chuyển mượt (Morph transition) từ cảnh kẹt xe/sổ sách sang màn hình **Dashboard EcoLogix AI** sáng rõ với 4 thẻ KPI xanh lá.
+- **🎙️ Lời thoại:**
+  > *"Hiện nay, nhiều doanh nghiệp vừa và nhỏ vẫn điều phối kho và đội xe bằng những công cụ rời rạc như bảng tính Excel và nhóm chat Zalo. Khi số lượng đơn hàng còn ít, cách làm này vẫn xoay sở được. Nhưng khi quy mô đơn hàng tăng lên hàng trăm điểm giao mỗi ngày, doanh nghiệp lập tức đối mặt với **ba điểm nghẽn lớn**:*
+  >
+  > ***Thứ nhất là bài toán dự báo nhu cầu và nhập hàng.*** *Dự đoán cảm tính khiến doanh nghiệp rơi vào cảnh: nhập thiếu thì đứt hàng, mất doanh thu; mà nhập dư thì đọng vốn, tốn phí lưu kho và nguy cơ hàng cận hạn.*
+  >
+  > ***Thứ hai là điều phối xe vận tải còn thủ công.*** *Người điều phối phải tự chia đơn, tự ước lượng đường đi và canh giờ cấm tải nội đô TP.HCM. Các đơn hàng cùng hành lang tuyến dễ bị bỏ lỡ cơ hội ghép chuyến, đặc biệt là những chuyến xe chạy rỗng chiều về làm lãng phí nhiên liệu nặng nề.*
+  >
+  > ***Thứ ba là thiếu dữ liệu tổng hợp về chi phí và phát thải $\text{CO}_2$.*** *Doanh nghiệp rất khó đo lường chính xác mỗi chuyến xe tốn bao nhiêu lít dầu, phát thải bao nhiêu kg $\text{CO}_2$ để kiểm soát biên lợi nhuận và lập báo cáo môi trường ESG.*
+  >
+  > *Vậy câu hỏi đặt ra là: **Làm thế nào để một doanh nghiệp SME — dù không có đội ngũ phân tích dữ liệu chuyên biệt — vẫn có thể dự báo chính xác, điều phối tối ưu, tiết kiệm chi phí và chuyển dịch sang Logistics xanh?** Đó chính là lý do **EcoLogix AI** ra đời."*
+
+---
+
+### PHẦN III: GIẢI PHÁP — KIẾN TRÚC 6 AI AGENTS & HỆ THỐNG THUẬT TOÁN (`01:30 – 03:15` | 105 giây)
+
+- **🎥 Cảnh quay & Dựng hình (Visual / Edit):**
+  - `[01:30 – 01:45]` Hiện sơ đồ kiến trúc **LangGraph Multi-Agent System**: Node trung tâm **Supervisor Orchestrator** phát sáng và kết nối lần lượt tới 5 Agent chuyên biệt + cơ sở dữ liệu đám mây phân tán **TiDB Cloud Serverless (33 bảng)**.
+  - `[01:45 – 02:02]` **Cắt sang Màn hình 1 (`Dự báo nhu cầu AI`):** Chọn `SKU-003 (Mì Gói Hảo Vị)`, kỳ `30 ngày`. Zoom vào đường dự báo màu xanh lá với dải tin cậy `95% CI`, rồi chuyển qua tab `Phân tích chi tiết` khoanh đỏ 3 chỉ số: **Safety Stock**, **Điểm đặt hàng lại (ROP)** và **MAPE = 3,1%**. Tiếp tục lướt nhanh qua tab **`✨ AI Đề xuất Nhập Hàng Mới`** có hiển thị **ảnh chụp sản phẩm trực quan**.
+  - `[02:02 – 02:15]` **Cắt sang Màn hình 2 (`Quản lý Kho & SKU`):** Tab `Tồn kho hiện hữu` với ảnh sản phẩm, nhãn trạng thái `⚠️ Cần nhập` / `An toàn`, và tab giao dịch `Nhập / Xuất / Kiểm kê / Điều chuyển`.
+  - `[02:15 – 02:35]` **Cắt sang Màn hình 3 (`Tối ưu lộ trình VRP` & `Sàn Ghép chuyến` & `Vận tải Quốc tế`):** Hiển thị bản đồ đường bộ thực tế **OpenStreetMap / OSRM**, bảng **So sánh Thuật toán & Xe Xanh** (`Auto Ensemble`: Clarke-Wright Savings + 2-Opt/Or-Opt + Simulated Annealing), rồi chuyển sang trang **Ghép chuyến B2B** (điểm `AI Match %`) và **Vận chuyển Đa phương thức Quốc tế** (tính thuế Carbon CBAM).
+  - `[02:35 – 02:48]` **Cắt sang Màn hình 4 (`Dashboard Chi phí` & `Báo cáo ESG`):** Biểu đồ xu hướng Chi phí vs Doanh thu và biểu đồ kiểm toán phát thải $\text{CO}_2$.
+  - `[02:48 – 03:02]` **Cắt sang Màn hình 5 (`Trợ lý Multi-Agent AI`):** Hiển thị giao diện chat tiếng Việt (hỗ trợ cả **nhập giọng nói Voice AI** và quản lý lịch sử hội thoại như Gemini), mở bung khung **Chuỗi điều phối đồ thị LangGraph** và thẻ **Đề xuất hành động (Action Proposal)** có nút `Duyệt & Áp dụng` / `Từ chối`.
+  - `[03:02 – 03:15]` **Cắt sang Màn hình 6 (`Cài đặt & Live-Code 15 phút`):** Hiển thị bảng phân quyền 4 vai trò (`Admin`, `Manager`, `Dispatcher`, `Auditor`), Nhật ký hoạt động và khung **Live-Code 15 phút**.
+- **🎙️ Lời thoại (Lồng tiếng theo từng màn hình - Đánh số rõ 6 Agents từ 1 đến 6):**
+  > *"Điểm cốt lõi của EcoLogix AI là kiến trúc đa tác tử theo đồ thị trạng thái **LangGraph**, bao gồm **sáu Agent** phối hợp chặt chẽ với nhau (gồm **1 Supervisor Agent điều phối trung tâm** và **5 Agent chuyên môn nghiệp vụ**):*
+  >
+  > ***Agent thứ nhất là Supervisor Orchestrator Agent (Tác tử Điều phối Trung tâm):*** *Đóng vai trò 'bộ não' tiếp nhận yêu cầu bằng tiếng Việt của người quản lý, phân tích ý định, bóc tách các tham số như mã hàng, kho bãi, khung thời gian, sau đó kích hoạt các Agent chuyên môn phù hợp và tổng hợp thành thẻ đề xuất hành động để người quản lý phê duyệt.*
+  >
+  > ***Agent thứ hai là Demand Forecasting Agent (Tác tử Dự báo Nhu cầu):*** *Huấn luyện mô hình học máy **LightGBM Regressor** trên chuỗi thời gian lịch sử để dự báo nhu cầu tiêu thụ theo kỳ 7, 14, 30 ngày; tự động tính mức tồn kho an toàn (Safety Stock), điểm đặt hàng lại (ROP), đồng thời phân tích giỏ hàng cũ để **đề xuất nhập các mặt hàng mới tiềm năng kèm hình ảnh trực quan**.*
+  >
+  > ***Agent thứ ba là Inventory Optimizer Agent (Tác tử Tối ưu Tồn kho):*** *Giám sát tồn kho theo thời gian thực trên toàn bộ hệ thống kho, cảnh báo sớm các mặt hàng chạm ngưỡng an toàn, xử lý đầy đủ nghiệp vụ nhập, xuất, kiểm kê, điều chuyển và tự động trừ tồn kho ngay khi phát sinh đơn hàng.*
+  >
+  > ***Agent thứ tư là Green Route Planner Agent (Tác tử Định tuyến Vận tải Xanh):*** *Giải bài toán định tuyến vận tải xanh có khung thời gian (**Green CVRPTW**) bám sát mạng lưới đường bộ thực tế **OpenStreetMap và OSRM**. Hệ thống sử dụng cơ chế **Auto Ensemble** chạy đối chiếu các thuật toán **Clarke-Wright Savings, 2-Opt/Or-Opt và Tôi luyện mô phỏng Simulated Annealing** để tìm lộ trình ngắn nhất, né khung giờ cấm tải nội đô và tự động chia tải đa xe. Bên cạnh đó, **Sàn Ghép chuyến B2B** giúp nhà xe tận dụng chuyến chiều về rỗng với thuật toán chấm điểm **AI Match**; cùng module **Vận tải Đa phương thức Quốc tế** hỗ trợ tính cước Incoterms và thuế biên giới Carbon CBAM.*
+  >
+  > ***Agent thứ năm là Financial Analyst Agent (Tác tử Phân tích Tài chính):*** *Hạch toán chi phí nhiên liệu, lương tài xế, chi phí lưu kho, thuế carbon, tính toán lợi nhuận ròng và thời gian hoàn vốn ROI theo từng phương án điều phối.*
+  >
+  > ***Và Agent thứ sáu là ESG & Carbon Auditor Agent (Tác tử Kiểm toán Phát thải Carbon):*** *Đo lường lượng phát thải $\text{CO}_2$ theo chuẩn **GHG Protocol Scope 1** trên từng đầu xe và từng tuyến đường, đối chiếu trực diện lượng $\text{CO}_2$ cắt giảm được trước và sau tối ưu, cũng như quy đổi ra số cây xanh hấp thụ tương đương.*
+  >
+  > *Đặc biệt, toàn bộ 6 Agent này được tích hợp vào **Trợ lý AI tiếng Việt** hỗ trợ cả **ra lệnh bằng giọng nói (Voice AI)**. Chủ doanh nghiệp có thể đặt câu hỏi bằng ngôn ngữ tự nhiên, mở xem từng bước suy luận của cả 6 Agent trên đồ thị LangGraph và chủ động bấm **Duyệt & Áp dụng** hoặc **Từ chối** các thẻ đề xuất điều phối.*
+  >
+  > *Về nền tảng công nghệ, giao diện được xây dựng bằng **React 18, Tailwind CSS, Chart.js và Leaflet GIS**; phía máy chủ sử dụng **FastAPI** kết nối cơ sở dữ liệu đám mây phân tán **TiDB Cloud Serverless** với 33 bảng dữ liệu cùng cơ chế tự động chuyển đổi dự phòng sang **SQLite** khi mất mạng. Hệ thống phân quyền chặt chẽ 4 vai trò **Admin, Manager, Dispatcher, Auditor**, xuất báo cáo thực **PDF, Excel**, và trang bị chế độ **Live-Code 15 phút** cho phép thay đổi trực tiếp giá xăng, thuế carbon, tải trọng xe và khung giờ cấm tải để tính lại độ nhạy kinh tế ngay lập tức."*
+
+---
+
+### PHẦN IV: METRICS THỰC NGHIỆM CHỨNG MINH HIỆU QUẢ (`03:15 – 04:15` | 60 giây)
+
+> **⚠️ HƯỚNG DẪN CHUẨN BỊ MÀN HÌNH TRƯỚC KHI BẤM MÁY QUAY PHẦN IV:**
+> Để bảng `So sánh Thuật toán & Xe Xanh` trên web hiển thị khớp 100% từng con số bên dưới:
+> 1. Vào **Đơn hàng & Giao nhận $\rightarrow$ Tạo Đơn Hàng Mới (Trừ Kho)** tạo đơn **`ORD-DEMO-001`**: Khách hàng `Bách Hóa Tân Lập Dĩ An`, Kho xuất `Kho Tổng EcoLogix Thủ Đức Hub`, Sản phẩm `SKU-003`, Số lượng `10`, Giờ nhận `08:00` – `11:30`, Phí ship `180000`.
+> 2. Vào **Điều hành Đội xe $\rightarrow$ Tối ưu lộ trình VRP $\rightarrow$ Điều phối đơn hàng thực tế**: Tích chọn đúng 4 đơn **`ORD-DEMO-001`**, **`ORD-2026-017`**, **`ORD-2026-013`**, **`ORD-2026-024`** *(Tổng tải hiện đúng `670,5 kg / 1.500 kg`)*.
+> 3. Chọn **`Xe Tải Eco 1.5T #01 (51C-892.45, Diesel)`**, Thuật toán **`Auto Ensemble (Best-of-3 Green VRPTW)`**, bật **`Né giờ cấm tải`**, tắt *Tự động chia tải đa xe*, rồi bấm **`Chạy thử AI`**.
+> 4. Mở tab **`So sánh Thuật toán & Xe Xanh`** để quay cận cảnh.
+
+- **🎥 Cảnh quay & Dựng hình (Visual / Edit):**
+  - `[03:15 – 03:35]` Quay cận cảnh màn hình **So sánh Thuật toán & Xe Xanh** sau khi bấm `Chạy thử AI` trên ca kiểm chứng gồm 4 đơn giao (`ORD-DEMO-001`, `ORD-2026-017`, `ORD-2026-013`, `ORD-2026-024`) và xe Diesel `51C-892.45`. Chỉ chuột vào dòng **`Baseline (Thứ tự FIFO chưa tối ưu)`** và dòng **`Clarke-Wright Savings + 2-Opt (Đang chọn)`**, đọc từng số, sau đó hiện bảng tổng hợp.
+  - `[03:35 – 04:15]` Hiện **Bảng Tổng hợp Metrics Thực Nghiệm** toàn màn hình:
+
+#### 📊 Bảng 1: Bảng Tổng hợp Metrics Đối chiếu (Hiển thị trên Slide / Video)
+
+| Chỉ số đánh giá | Phương án cơ sở (FIFO) | Đề xuất của EcoLogix AI | Mức cải thiện thực tế |
+| :--- | :---: | :---: | :---: |
+| **Tổng quãng đường (km)** | `117,7 km` | **`80,8 km`** | **Giảm 36,9 km (-31,4%)** |
+| **Nhiên liệu Diesel tiêu thụ (Lít)** | `13,54 Lít` | **`9,67 Lít`** | **Tiết kiệm 3,87 Lít (-28,6%)** |
+| **Chi phí vận chuyển chuyến xe (đ)** | `783.482 đ` | **`547.323 đ`** | **Giảm 30,1% (Tiết kiệm 236.159 đ)** |
+| **Phát thải $\text{CO}_2$ (kg)** | `36,28 kg` | **`25,92 kg`** | **Giảm 28,6% (-10,36 kg $\text{CO}_2$)** |
+| **Điểm giao trễ khung giờ** | `1 / 4 điểm` | **`0 / 4 điểm`** | **4/4 điểm đúng khung giờ cam kết** |
+| **Cước ghép chuyến chiều về (đ)** | `1.100.000 đ` *(gửi riêng)* | **`715.000 đ`** *(ghép tải)* | **Giảm 35,0% (Tiết kiệm 385.000 đ)** |
+| **Tải trống chuyến chiều về (kg)** | `1.500 kg` *(rỗng 100%)* | **`100 kg`** *(còn trống 6,7%)* | **Lấp đầy 1.400 kg (93,3% tải · AI Match 88,7%)** |
+| **Doanh thu ròng tăng thêm của nhà xe** | `0 đ` *(chạy rỗng)* | **`+701.603 đ`** *(đã trừ dầu đi vòng 4,96 km)* | **Tránh phát thải thêm 7,49 kg $\text{CO}_2$** |
+| **Sai số dự báo LightGBM (MAPE)** | *Dự đoán thủ công* | **`3,1%` (SKU-003, 30 ngày)** | **Độ chính xác ~96,7% (Dự báo 2.828 thùng/30 ngày)** |
+
+---
+
+#### 🔬 Bảng 2: Bóc tách Cơ sở Tính toán Thực tế (Dùng để giải trình sâu khi BGK hỏi chi tiết)
+
+1. **Cơ sở giải thích vì sao quãng đường giảm từ `117,7 km` xuống `80,8 km` (-31,4%):**
+   - **Thứ tự FIFO chưa tối ưu (`117,7 km`):** Đi theo thứ tự đơn trong DB (`Kho Thủ Đức` $\rightarrow$ `Quận 5` $\rightarrow$ `Thủ Dầu Một, Bình Dương` $\rightarrow$ `Quận 10` $\rightarrow$ `Dĩ An, Bình Dương` $\rightarrow$ `Kho Thủ Đức`), khiến xe chạy cắt chéo zíc-zắc 2 lần giữa TP.HCM và Bình Dương và làm đơn `ORD-DEMO-001` (Dĩ An) bị trễ khung giờ sáng (`08:00 – 11:30`).
+   - **Thứ tự tối ưu EcoLogix AI (`80,8 km` — Thuật toán `Clarke-Wright Savings + 2-Opt`):** Gom cụm Bình Dương giao trước vào buổi sáng rồi vòng về nội đô TP.HCM theo một vòng khép kín duy nhất:
+     - **Chặng 1:** `Kho Thủ Đức` $\rightarrow$ `ORD-DEMO-001` (*Bách Hóa Tân Lập Dĩ An*, `28,0 kg`): **`8,0 km`** | Đến **`08:15`** – Rời **`08:30`** *(Khung nhận `08:00 – 11:30`: Đúng giờ)*.
+     - **Chặng 2:** `Dĩ An` $\rightarrow$ `ORD-2026-017` (*Kho Bán Buôn Thủ Dầu Một*, `314,0 kg`): **`17,0 km`** | Đến **`09:02`** – Rời **`09:17`** *(Khung nhận `08:00 – 15:30`: Đúng giờ, hạ 314 kg hàng nặng nhất giúp giảm tiêu hao nhiên liệu trên chặng dài về TP.HCM)*.
+     - **Chặng 3:** `Thủ Dầu Một` $\rightarrow$ `ORD-2026-013` (*Chuỗi Tạp Hóa Chợ Lớn Quận 5*, `252,1 kg`): **`33,8 km`** | Đến **`10:20`** – Rời **`10:35`** *(Khung nhận `08:00 – 15:30`: Đúng giờ, hoàn tất trước giờ cấm tải nội đô `16:00`)*.
+     - **Chặng 4:** `Quận 5` $\rightarrow$ `ORD-2026-024` (*Đại Lý Phân Phối Sư Vạn Hạnh Quận 10*, `76,4 kg`): **`2,6 km`** | Đến **`18:30`** – Rời **`18:45`** *(Khung nhận `18:30 – 21:00`: Đúng giờ và hoàn toàn né khung giờ cấm tải nội đô `16:00 – 18:00`)*.
+     - **Chặng 5 (Quay về Depot):** `Quận 10` $\rightarrow$ `Kho Tổng Thủ Đức`: **`19,4 km`** $\Rightarrow$ Tổng cộng: $8,0 + 17,0 + 33,8 + 2,6 + 19,4 =$ **`80,8 km`**.
+
+2. **Cơ sở hạch toán Chi phí (`783.482 đ` $\rightarrow$ `547.323 đ`) và Phát thải $\text{CO}_2$ (`36,28 kg` $\rightarrow$ `25,92 kg`):**
+   - Áp dụng đúng bộ tham số kinh tế trong `backend/config.py`: Giá dầu Diesel = **`23.500 đ/Lít`**, Định mức tiêu hao cơ sở = **`11,5 Lít/100km`** *(cộng hệ số tải trọng động)*, Hệ số phát thải = **`2,68 kg CO₂/Lít`**, Chi phí tài xế & khấu hao = **`3.800 đ/km`**, Thuế Carbon = **`500 đ/kg CO₂`**:
+   - **Phương án FIFO (`117,7 km`):**
+     - Nhiên liệu: $117,7 / 100 \times 11,5 = 13,54\text{ Lít}$ $\Rightarrow$ Tiền dầu: $13,5355 \times 23.500 =$ **`318.084 đ`**
+     - Phát thải $\text{CO}_2$: $13,5355 \times 2,68 =$ **`36,28 kg CO₂`** $\Rightarrow$ Chi phí Carbon: $36,28 \times 500 =$ **`18.138 đ`**
+     - Tài xế & khấu hao: $117,7 \times 3.800 =$ **`447.260 đ`**
+     - **Tổng chi phí FIFO:** $318.084 + 18.138 + 447.260 =$ **`783.482 đ`**.
+   - **Phương án EcoLogix AI (`80,8 km`):**
+     - Nhiên liệu (có hệ số tải trọng động `11,97 Lít/100km`): **`9,67 Lít`** $\Rightarrow$ Tiền dầu: **`227.323 đ`**
+     - Phát thải $\text{CO}_2$: $9,6715 \times 2,68 =$ **`25,92 kg CO₂`** $\Rightarrow$ Chi phí Carbon: **`12.960 đ`**
+     - Tài xế & khấu hao: $80,8 \times 3.800 =$ **`307.040 đ`**
+     - **Tổng chi phí EcoLogix AI:** $227.323 + 12.960 + 307.040 =$ **`547.323 đ`** *(Tiết kiệm **`236.159 đ`**, giảm **`30,1%`**)*.
+
+3. **Cơ sở tính toán Ghép chuyến chiều về (`DEMO-CL-TRIP-03` + `DEMO-CL-REQ-03`):**
+   - Tuyến xe chiều về rỗng `51C-892.45` (`KCN Long Thành` $\rightarrow$ `KCN Sóng Thần, Dĩ An`, trống `1.500 kg`, chiết khấu ghép chuyến `35%`) nhận lô hàng *Rau củ đóng thùng* (`1.400 kg`) của *Nông sản Long Thành*:
+   - Quãng đường đi vòng thêm (`Detour`): **`4,96 km`** | Điểm tương thích **`AI Match = 88,7%`**.
+   - Cước gửi riêng (`Standalone Cost`): **`1.100.000 đ`** $\rightarrow$ Cước ghép chuyến (`-35%`): **`715.000 đ`** *(Chủ hàng tiết kiệm **`385.000 đ`**)*.
+   - Chi phí dầu phát sinh cho `4,96 km` đi vòng của nhà xe: `13.397 đ` $\Rightarrow$ Doanh thu ròng nhà xe thu thêm: $715.000 - 13.397 =$ **`+701.603 đ`**.
+   - Lượng $\text{CO}_2$ tránh phát thải nhờ cắt bỏ 1 chuyến xe chạy lẻ: **`7,49 kg CO₂`**.
+
+4. **Cơ sở tính toán Dự báo Nhu cầu LightGBM (`SKU-003`, Kỳ 30 ngày):**
+   - Huấn luyện trên chuỗi 60 ngày lịch sử (50 ngày Train, 10 ngày Validation cuối): Sai số tuyệt đối phần trăm trung bình trên tập kiểm định **`MAPE = 3,1%`** (Độ chính xác **`Accuracy = 96,7%`**).
+   - Tổng sản lượng dự báo 30 ngày tới: **`2.828 Thùng`** (`94,3 Thùng/ngày`), Tồn kho an toàn **`Safety Stock = 34 Thùng`** ($Z=1,65$, Lead time $L=3$ ngày), Điểm đặt hàng lại **`ROP = 317 Thùng`**.
+
+- **🎙️ Lời thoại Phần IV (Đọc trôi chảy, chuẩn xác từng số):**
+  > *"Để đánh giá hiệu quả, nhóm chạy thử hệ thống trên dữ liệu mẫu của web: cùng bốn đơn hàng với tổng tải 670,5 kg và cùng một xe Diesel 51C-892.45, đối chiếu thứ tự giao ban đầu theo FIFO với phương án EcoLogix đề xuất. Kết quả như sau:*
+  > - *Quãng đường giảm từ **117,7 km** xuống **80,8 km**, tức giảm **36,9 km**, khoảng **31,4%**; lượng nhiên liệu tiêu thụ giảm từ **13,54 lít** xuống **9,67 lít**.*
+  > - *Chi phí vận hành giảm từ **783.482 đồng** xuống **547.323 đồng**, tiết kiệm **236.159 đồng**, tương đương **30,1%**.*
+  > - *Phát thải $\text{CO}_2$ giảm từ **36,28 kg** xuống **25,92 kg**, tức giảm **10,36 kg**, khoảng **28,6%**.*
+  > - *Số điểm giao trễ giờ giảm từ **1 trên 4** về **0 trên 4**.*
+  > - *Ở phần ghép chuyến chiều về, tải trống giảm từ **1.500 kg** còn **100 kg** với điểm tương thích AI Match đạt **88,7%**; cước phí của chủ hàng giảm từ **1.100.000** xuống **715.000 đồng**, tiết kiệm **385.000 đồng** tương đương **35%**, nhà xe thu thêm hơn **701.000 đồng** lợi nhuận ròng, chỉ đi vòng thêm **4,96 km** và ước tính tránh được **7,49 kg $\text{CO}_2$** so với gửi riêng.*
+  > - *Về dự báo nhu cầu với LightGBM, sai số **MAPE** của **SKU-003** trong kỳ 30 ngày là **3,1%**, tương ứng độ chính xác **96,7%**.*
+  >
+  > *Đây là kết quả ước tính trên dữ liệu mẫu của web, chưa phải kết quả triển khai tại doanh nghiệp thực tế. Quãng đường, chi phí, $\text{CO}_2$ và giờ đến sẽ thay đổi khi nguồn đường đi hoặc dữ liệu đầu vào khác đi. Sai số MAPE 3,1% được đánh giá trên 10 ngày cuối của chuỗi lịch sử mẫu 60 ngày. Tuy vậy, kết quả bước đầu cho thấy tiềm năng của hệ thống trong việc tối ưu vận hành, kiểm soát chi phí và giảm phát thải, và là cơ sở để nhóm tiếp tục kiểm chứng với dữ liệu thực tế."*
+
+---
+
+### PHẦN V: DEMO LUỒNG BUSINESS CHÍNH TRÊN WEB (`04:15 – 07:30` | 195 giây)
+
+> **📌 Chuẩn bị trước khi bấm máy quay màn hình:**
+> - Tồn kho `SKU-003` tại `Kho Tổng EcoLogix Thủ Đức Hub`: **280 thùng**.
+> - Ba đơn `ORD-2026-013`, `ORD-2026-017`, `ORD-2026-024` ở trạng thái **`PENDING`**.
+> - Xe tải `51C-892.45` ở trạng thái **`Available` (Sẵn sàng)**.
+> - Mở trình duyệt ở chế độ toàn màn hình (`F11`), zoom `100%`.
+
+---
+
+#### 🔹 Bước 1: Đăng nhập & Xem Tổng quan (`04:15 – 04:35` | 20 giây)
+- **🖱️ Thao tác quay màn hình:**
+  1. Mở trang **Đăng nhập**, bấm chọn vai trò **`Manager`** trong mục *Đăng nhập nhanh Tài khoản Demo*.
+  2. Khi vào màn hình **Tổng quan (`Dashboard`)**, di chuột khoanh nhẹ qua 4 thẻ KPI trên cùng: **Giảm $\text{CO}_2$**, **Tiết kiệm chi phí**, **Đang vận chuyển**, **Hiệu suất tồn kho**, và lướt qua biểu đồ *Xu hướng Chi phí vs Doanh thu* cùng *Bản đồ Tuyến Vận Chuyển*.
+- **🎙️ Lời thoại:**
+  > *"Bây giờ, em xin trình diễn luồng nghiệp vụ thực tế của một doanh nghiệp phân phối hàng tiêu dùng nhanh tại TP.HCM chuẩn bị kế hoạch cho tuần mới. Đầu tiên, người quản lý đăng nhập với vai trò **Manager**. Trên màn hình **Tổng quan**, người quản lý nắm bắt tức thời 4 chỉ số sống còn: tỷ lệ giảm phát thải $\text{CO}_2$, tỷ lệ tiết kiệm chi phí, số đơn đang vận chuyển né giờ cấm tải và hiệu suất tồn kho."*
+
+---
+
+#### 🔹 Bước 2: Kiểm tra tồn kho, Xem AI Đề xuất & Tạo đơn hàng mới tự động trừ kho (`04:35 – 05:10` | 35 giây)
+- **🖱️ Thao tác quay màn hình:**
+  1. Bấm menu **Quản lý Kho & SKU**, ở tab `📦 Tồn kho hiện hữu`, chỉ chuột vào dòng **`SKU-003`** tại **`Kho Tổng EcoLogix Thủ Đức Hub`** đang hiển thị **`280 Thùng`** (kèm ảnh minh họa sản phẩm). Lướt nhanh 2 giây qua tab `✨ AI Đề xuất Nhập Hàng Mới` để thấy các thẻ sản phẩm mới có ảnh trực quan.
+  2. Chuyển sang menu **Đơn hàng & Giao nhận**, ở khung bên phải **`➕ Tạo Đơn Hàng Mới (Trừ Kho)`**:
+     - Mã đơn: nhập **`ORD-DEMO-001`**
+     - Khách hàng: chọn **`Bách Hóa Tân Lập Dĩ An`** (ngay dưới sẽ tự động hiện thẻ **✨ AI Đề xuất Hàng hóa từ Lịch sử Đơn cũ** có ảnh sản phẩm).
+     - Kho xuất: chọn **`Kho Tổng EcoLogix Thủ Đức Hub`**
+     - Sản phẩm: chọn **`SKU-003 - Mì Gói Hảo Vị Tôm Chua Cay (Thùng 30)`**, Số lượng: **`10`**
+     - Giờ nhận: **`08:00`** đến **`11:30`**, Phí ship: **`180000`**
+  3. Bấm **`Lưu Đơn Hàng`**. Tìm `ORD-DEMO-001` trong bảng để thấy trạng thái **`PENDING`**, bấm **`Xem`** để thấy khối lượng **`28 kg`**.
+  4. Quay lại **Quản lý Kho & SKU $\rightarrow$ Tồn kho hiện hữu**, chỉ vào dòng `SKU-003` tại Kho Thủ Đức đã tự động giảm từ `280` xuống **`270 Thùng`**.
+- **🎙️ Lời thoại:**
+  > *"Tại trang **Quản lý Kho**, mã hàng **SKU-003** ở Kho Tổng Thủ Đức đang có **280 thùng**, đồng thời hệ thống cũng có tab AI gợi ý nhập mặt hàng mới dựa trên dữ liệu lịch sử kèm hình ảnh sản phẩm. Khi có đơn đặt hàng mới, người quản lý sang mục **Đơn hàng**, tạo mã đơn **ORD-DEMO-001** gồm **10 thùng SKU-003** giao cho **Bách Hóa Tân Lập Dĩ An** trong khung giờ **8 giờ đến 11 giờ 30**. Ngay khi chọn khách hàng, AI cũng gợi ý các mặt hàng khách thường mua lặp lại. Sau khi bấm lưu, đơn hàng ở trạng thái chờ xử lý (**PENDING**) với tổng tải **28 kg**, và tồn kho tại Kho Thủ Đức lập tức tự động trừ còn **270 thùng**, loại bỏ hoàn toàn sai sót nhập liệu thủ công."*
+
+---
+
+#### 🔹 Bước 3: Dự báo nhu cầu LightGBM & Tương tác đa lượt với Trợ lý Multi-Agent AI (`05:10 – 05:45` | 35 giây)
+- **🖱️ Thao tác quay màn hình:**
+  1. Vào **Điều hành Đội xe $\rightarrow$ Dự báo nhu cầu AI**, chọn **`SKU-003`** và kỳ **`30 ngày`**. Chỉ vào biểu đồ dự báo **LightGBM**, rồi bấm tab **`Phân tích chi tiết`** chỉ vào **Safety Stock**, **Reorder Point (ROP)** và **MAPE = 3,1%**.
+  2. Chuyển sang menu **Trợ lý Multi-Agent AI**:
+     - Gõ (hoặc bấm nút Micro 🎙️ nói): **`Kiểm tra tồn kho SKU-003 tại Kho Thủ Đức`** $\rightarrow$ hệ thống trả lời ngay.
+     - Hỏi tiếp câu thứ 2 (kiểm chứng khả năng nhớ ngữ cảnh `confirmed_slots` của LangGraph): **`Dự báo 14 ngày cho SKU đó`**.
+     - Bấm mở thanh **`Chuỗi điều phối đồ thị LangGraph (Agent Trace)`** ngay dưới câu trả lời để thấy các bước `Supervisor` $\rightarrow$ `Slot Resolution` $\rightarrow$ `Demand Agent`.
+- **🎙️ Lời thoại:**
+  > *"Bước tiếp theo là dự báo nhu cầu cho tuần mới. Với mã **SKU-003** trong kỳ 30 ngày, mô hình **LightGBM** tính toán rõ ngưỡng tồn an toàn, điểm đặt hàng lại và đạt sai số **MAPE chỉ 3,1%**. Người quản lý cũng có thể sang **Trợ lý Multi-Agent AI** hỏi trực tiếp bằng giọng nói hoặc văn bản tiếng Việt: đầu tiên hỏi tồn kho SKU-003 tại Kho Thủ Đức, sau đó hỏi tiếp **'Dự báo 14 ngày cho SKU đó'** mà không cần nhắc lại tên mã hàng. Đồ thị **LangGraph** lưu giữ ngữ cảnh xuyên suốt cuộc hội thoại và hiển thị minh bạch từng bước suy luận của các Agent."*
+
+---
+
+#### 🔹 Bước 4: Chạy tối ưu lộ trình Green VRP cho 4 đơn hàng (`05:45 – 06:10` | 25 giây)
+- **🖱️ Thao tác quay màn hình:**
+  1. Vào **Điều hành Đội xe $\rightarrow$ Tối ưu lộ trình VRP**, tab **`Điều phối đơn hàng thực tế`**.
+  2. Tích chọn đúng 4 đơn: **`ORD-DEMO-001`**, **`ORD-2026-017`**, **`ORD-2026-013`**, và **`ORD-2026-024`**.
+  3. Chọn phương tiện: **`Xe Tải Eco 1.5T #01 (51C-892.45, Diesel)`**, Thuật toán: **`Auto Ensemble (Best-of-3 Green VRPTW)`**, bật **`Né giờ cấm tải`**, tắt *Tự động chia tải đa xe*.
+  4. Chỉ chuột vào thông số: **4 đơn đã chọn**, tổng tải **`670,5 kg / 1.500 kg`**, rồi bấm **`Chạy thử AI`** và lia chuột theo đường tuyến đã vẽ trên bản đồ.
+- **🎙️ Lời thoại:**
+  > *"Đến bước điều phối vận tải, người quản lý tích chọn bốn đơn hàng cần giao bao gồm đơn **ORD-DEMO-001** vừa tạo, với tổng khối lượng **670,5 kg** trên xe tải Diesel **51C-892.45** tải trọng **1.500 kg**. Hệ thống kích hoạt bộ giải **Auto Ensemble**, tự động chạy đối chiếu ba thuật toán định tuyến có xét ràng buộc né khung giờ cấm tải nội đô để vẽ ra lộ trình tối ưu trên bản đồ."*
+
+---
+
+#### 🔹 Bước 5: Đối chiếu hiệu quả tuyến & Lưu chuyến vào Database (`06:10 – 06:40` | 30 giây)
+- **🖱️ Thao tác quay màn hình:**
+  1. Mở tab **`So sánh Thuật toán & Xe Xanh`**, đặt con trỏ so sánh dòng **`Baseline (Thứ tự FIFO chưa tối ưu)`** và dòng **`Tối ưu nhất`**: quãng đường từ **`117,7 km`** xuống **`80,8 km`**, điểm trễ từ **`1`** về **`0`**.
+  2. Mở tab **`Lịch trình điểm dừng chi tiết`**, chỉ lần lượt giờ đến của 4 điểm:
+     - `ORD-DEMO-001` (Dĩ An): **`08:15`**
+     - `ORD-2026-017` (Thủ Dầu Một): **`09:02`**
+     - `ORD-2026-013` (Quận 5): **`10:20`**
+     - `ORD-2026-024` (Quận 10): **`18:30`** *(sau giờ cấm tải 16:00–18:00)*
+  3. Quay lại tab **`Điều phối đơn hàng thực tế`**, bấm **`Lưu tuyến DB`**. Mở **`Lịch sử tuyến đã lưu`** thấy mã tuyến mới, rồi sang **Đơn hàng & Giao nhận** tìm `ORD-DEMO-001` đã tự chuyển sang trạng thái **`SHIPPING`**.
+- **🎙️ Lời thoại:**
+  > *"Bảng đối chiếu cho thấy lộ trình tối ưu đã rút ngắn quãng đường từ **117,7 km** xuống **80,8 km**, tiết kiệm **236.159 đồng** và giảm **10,36 kg $\text{CO}_2$**. Lịch trình chi tiết đảm bảo cả 4 điểm đều đến đúng khung giờ khách nhận: đơn Dĩ An giao lúc 8 giờ 15, Thủ Dầu Một lúc 9 giờ 02, Quận 5 lúc 10 giờ 20 và đơn Quận 10 được sắp xếp giao lúc 18 giờ 30 để né khung giờ cấm tải 16 đến 18 giờ. Khi bấm **Lưu tuyến**, lộ trình được ghi vào cơ sở dữ liệu và đơn **ORD-DEMO-001** tự động chuyển sang trạng thái đang giao (**SHIPPING**)."*
+
+---
+
+#### 🔹 Bước 6: Ghép chuyến chiều về rỗng trên Sàn B2B (`06:40 – 07:02` | 22 giây)
+- **🖱️ Thao tác quay màn hình:**
+  1. Mở menu **Ghép chuyến (Co-loading B2B)**, chọn xe **`51C-892.45`** ở tuyến chiều về **`KCN Long Thành → KCN Sóng Thần, Dĩ An`**.
+  2. Ở danh sách gợi ý ghép hàng bên dưới, chỉ vào lô **`Rau củ đóng thùng`** của *Nông sản Long Thành*, khối lượng **`1.400 kg`**, điểm **`AI Match`** cao và mức tiết kiệm **`385.000 đ (35%)`**.
+  3. Bấm **`Nhận ghép đơn này lên xe`**, chỉ vào tải trống của xe giảm từ `1.500 kg` xuống còn **`100 kg`**, rồi bấm **`Xem tuyến ghép`** để hiện điểm lấy hàng và điểm trả hàng trên bản đồ.
+- **🎙️ Lời thoại:**
+  > *"Để khắc phục tình trạng xe chạy rỗng chiều về, trên trang **Ghép chuyến B2B**, thuật toán **AI Match** tự động gợi ý lô hàng **Rau củ đóng thùng 1.400 kg** của Nông sản Long Thành có lộ trình tương thích trên trục Long Thành về Dĩ An. Nhờ ghép chuyến, chủ hàng tiết kiệm được **385.000 đồng** tương đương **35% cước phí**, xe chỉ đi vòng thêm **4,96 km**, giúp cắt giảm **7,49 kg $\text{CO}_2$** và tận dụng tải trọng xe đến hơn **93%**."*
+
+---
+
+#### 🔹 Bước 7: Kiểm toán Tài chính, ESG & Xuất báo cáo PDF / Excel (`07:02 – 07:20` | 18 giây)
+- **🖱️ Thao tác quay màn hình:**
+  1. Vào menu **Báo cáo & ESG**, mở tab **`Báo cáo Tài chính`** xem cơ cấu doanh thu & chi phí.
+  2. Mở tab **`Kiểm toán CO₂ theo Xe & Tuyến`**, chỉ vào dòng xe **`51C-892.45`** với số chuyến, tổng cự ly, $\text{CO}_2$ phát thải và $\text{CO}_2$ tiết kiệm.
+  3. Quay về tab **`Tổng quan ESG & Kinh tế`**, bấm **`Tải Báo cáo PDF`** và **`Tải Workbook Excel (.xlsx)`**, mở nhanh 2 file vừa tải xuống để BGK thấy bảng biểu tiếng Việt định dạng chuyên nghiệp (3 sheet Excel: Tài chính, ESG, Đội xe).
+- **🎙️ Lời thoại:**
+  > *"Cuối chu trình, toàn bộ kết quả vận hành được tổng hợp tại trang **Báo cáo & ESG**. Người quản lý theo dõi chi tiết cơ cấu chi phí, kiểm toán lượng $\text{CO}_2$ phát thải và tiết kiệm được trên từng đầu xe như xe **51C-892.45**, sau đó xuất trực tiếp báo cáo **PDF** hoặc **Excel Workbook 3 trang tính** chuẩn tiếng Việt để trình ban giám đốc và cung cấp cho đối tác."*
+
+---
+
+#### 🔹 Bước 8: Thông báo, Phân quyền RBAC & Chế độ Live-Code 15 Phút (`07:20 – 07:30` | 10 giây)
+- **🖱️ Thao tác quay màn hình:**
+  1. Bấm biểu tượng **Chuông thông báo 🔔** trên thanh Header, lọc tab `Cảnh báo`.
+  2. Mở menu **Cài đặt & Live-Code**, lướt qua bảng **`Phân quyền RBAC`**, **`Nhật ký hoạt động (Activity Logs)`** và dừng ở thẻ **`15 Phút Live-Code`** (chỉ vào 4 ô: Giá xăng dầu, Thuế Carbon, Tải trọng tối đa, Khung giờ cấm tải).
+- **🎙️ Lời thoại:**
+  > *"Hệ thống cũng ghi nhận đầy đủ cảnh báo thời gian thực, phân quyền RBAC 4 cấp kèm nhật ký kiểm toán, và tích hợp bảng **Live-Code 15 phút** cho phép điều chỉnh tức thời giá nhiên liệu, thuế carbon hay khung giờ cấm tải khi điều kiện thị trường thay đổi."*
+
+---
+
+### PHẦN VI: KẾT LUẬN & THÔNG ĐIỆP (`07:30 – 08:00` | 30 giây)
+
+- **🎥 Cảnh quay & Dựng hình (Visual / Edit):**
+  - `[07:30 – 07:48]` Quay lại hình ảnh người thuyết trình (hoặc Split-screen vừa người thuyết trình vừa giao diện tổng quan EcoLogix AI).
+  - `[07:48 – 08:00]` Màn hình kết (Outro Card):
+    - **Logo & Tên đội:** **EcoLogix AI Team**
+    - **Slogan:** *"Tối ưu vận hành hôm nay — Hướng đến Logistics xanh ngày mai"*
+    - **Live Web App:** `https://ecologix-ai-webapp.vercel.app/` (kèm mã QR Code để BGK quét trải nghiệm ngay trên điện thoại/laptop)
+    - **GitHub:** `https://github.com/Yhucyor/EcoLogix-AI`
+- **🎙️ Lời thoại:**
+  > *"Kính thưa Ban Giám khảo, **EcoLogix AI** không chỉ dừng lại ở việc giúp doanh nghiệp dự báo nhu cầu, quản lý tồn kho hay tìm đường đi ngắn nhất, mà quan trọng hơn là gắn kết từng quyết định vận hành hằng ngày với bài toán tiết kiệm chi phí và giảm phát thải bền vững.*
+  >
+  > *Với **EcoLogix AI**, chúng em mong muốn mang đến một công cụ thực tiễn, dễ tiếp cận, giúp các doanh nghiệp vừa và nhỏ Việt Nam từng bước chuyển mình sang mô hình **Logistics thông minh và xanh hóa**.*
+  >
+  > ***EcoLogix AI — Tối ưu vận hành hôm nay và hướng đến Logistics xanh ngày mai.***
+  > *Em xin chân thành cảm ơn Ban Giám khảo đã lắng nghe!"*
+
+---
+
+## 💡 PHỤ LỤC: BỘ CÂU HỎI PHẢN BIỆN BAN GIÁM KHẢO (Q&A CHEAT SHEET)
+
+### Câu 1: "Tại sao nhóm chọn mô hình LightGBM cho dự báo nhu cầu của SMEs thay vì Deep Learning (LSTM / Transformer)?"
+- **Trả lời:** Với đặc thù dữ liệu của doanh nghiệp SMEs (chuỗi thời gian từ vài chục đến vài trăm ngày cho mỗi SKU, dạng dữ liệu bảng có tính mùa vụ theo thứ trong tuần), **LightGBM Regressor** kết hợp các đặc trưng trễ tự hồi quy (`lag_1`, `lag_7`, `rolling_7`, `is_weekend`) cho độ chính xác vượt trội (**MAPE ~ 3,1%**), thời gian huấn luyện lại khi người dùng upload file CSV mới chỉ mất **dưới 0,2 giây** ngay trên CPU mà không đòi hỏi hạ tầng GPU đắt đỏ như LSTM/Transformer.
+
+### Câu 2: "Cơ chế Auto Ensemble trong tối ưu lộ trình VRP của nhóm hoạt động cụ thể như thế nào?"
+- **Trả lời:** Bài toán của nhóm là **Green CVRPTW** (có ràng buộc tải trọng, khung giờ nhận hàng của khách và né khung giờ cấm tải nội đô `16:00 – 18:00`). Khi bấm chạy **Auto Ensemble**, hệ thống tính ma trận khoảng cách đường bộ thực tế qua **OSRM** rồi chạy song song 3 thuật toán:
+  1. **Clarke-Wright Savings + 2-Opt/Or-Opt** (tối ưu gộp chuyến theo độ tiết kiệm $S(i,j) = d(0,i) + d(0,j) - d(i,j)$).
+  2. **Time-Window Nearest Neighbor + 2-Opt + Or-Opt** (ưu tiên độ khẩn cấp khung giờ).
+  3. **Simulated Annealing (SA-GVRPTW)** (dùng 3 phép biến đổi Swap, Relocate, 2-Opt Reverse với xác suất Boltzmann $\exp(-\Delta E / T)$ để thoát cực tiểu địa phương).
+  Sau đó hệ thống chấm điểm hàm mục tiêu tổng hợp (Quãng đường + Phát thải $\text{CO}_2$ theo tải trọng động + Phạt trễ giờ/cấm tải) và chọn ra phương án tối ưu nhất so với Baseline FIFO.
+
+### Câu 3: "Điểm AI Match trên Sàn Ghép chuyến B2B được tính bằng công thức nào?"
+- **Trả lời:** Hệ thống kiểm tra điều kiện tải trọng khả dụng ($0 < W_{\text{cargo}} \le W_{\text{avail}}$), tính quãng đường phải đi vòng thêm ($\Delta d_{\text{detour}}$), rồi chấm điểm theo 3 trọng số kinh tế vận tải:
+  - **55%** Độ trùng hành lang tuyến đường: $\max(0, 1 - \Delta d_{\text{detour}} / d_{\text{standalone}})$
+  - **30%** Hiệu suất lấp đầy tải trọng trống: $W_{\text{cargo}} / W_{\text{avail}}$
+  - **15%** Độ giao thoa khung giờ xuất phát và nhận hàng.
+
+### Câu 4: "Làm sao đảm bảo AI không tự ý tạo đơn nhập hàng hay thay đổi lộ trình sai lệch trong thực tế?"
+- **Trả lời:** Nhóm thiết kế cơ chế **Human-in-the-Loop Action Proposal** kết hợp **RBAC 4 vai trò**. Khi 6 Agent trên đồ thị LangGraph phân tích xong, AI chỉ tạo ra **Bản đề xuất hành động (Proposal)** ở trạng thái `PENDING`. Chỉ những tài khoản có quyền **Manager** hoặc **Admin** mới có nút **`Duyệt & Áp dụng`** (hoặc `Từ chối`), và mọi thao tác duyệt đều được lưu vết bất biến vào bảng `activity_logs`.
