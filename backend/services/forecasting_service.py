@@ -70,7 +70,7 @@ def _build_daily_history(product_id: int, days: int = 60) -> pd.DataFrame:
     today = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
     dates = [today - timedelta(days=days - 1 - i) for i in range(days)]
 
-    order_rows = execute_query(
+    order_rows = rows_to_dicts(execute_query(
         """
         SELECT DATE(o.created_at) as d_str, SUM(oi.quantity) as qty
         FROM order_items oi
@@ -79,11 +79,11 @@ def _build_daily_history(product_id: int, days: int = 60) -> pd.DataFrame:
         GROUP BY DATE(o.created_at);
         """,
         (product_id,),
-    )
-    real_map = {str(r["d_str"]): float(r["qty"]) for r in order_rows if r.get("d_str")}
+    ))
+    real_map = {str(r["d_str"]): float(r["qty"]) for r in order_rows if r.get("d_str") and r.get("qty") is not None}
 
     # Lấy dữ liệu nhu cầu lịch sử đã lưu trong bảng forecasts trên TiDB Cloud
-    fc_rows = execute_query(
+    fc_rows = rows_to_dicts(execute_query(
         """
         SELECT forecast_date as d_str, COALESCE(actual_demand, predicted_demand) as qty
         FROM forecasts
@@ -91,7 +91,7 @@ def _build_daily_history(product_id: int, days: int = 60) -> pd.DataFrame:
         ORDER BY id ASC;
         """,
         (product_id,),
-    )
+    ))
     db_fc_series = [float(r["qty"]) for r in fc_rows if r.get("qty") is not None and float(r["qty"]) > 0]
     db_fc_map = {str(r["d_str"]): float(r["qty"]) for r in fc_rows if r.get("d_str") and r.get("qty")}
 

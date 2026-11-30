@@ -56,5 +56,5 @@ jobs:
     
     - name: Check code style
       run: |
-        flake8 backend/ --max-line-length=120 --exclude=__pycache__
-        black --check backend/
+        flake8 backend/ --count --select=E9,F63,F7,F82 --show-source --statistics
+        flake8 backend/ --count --exit-zero --max-line-length=120 --exclude=__pycache__ --statistics

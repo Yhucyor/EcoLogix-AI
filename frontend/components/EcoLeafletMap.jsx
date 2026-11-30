@@ -135,14 +135,14 @@ function EcoLeafletMap({
     const t1 = setTimeout(() => map.invalidateSize(), 150);
     const t2 = setTimeout(() => map.invalidateSize(), 550);
     const onWinResize = () => {
-      try { map.invalidateSize({ animate: false }); } catch {}
+      try { map.invalidateSize({ animate: false }); } catch { }
     };
     window.addEventListener('resize', onWinResize);
     map.on('zoomend', onWinResize);
     let ro = null;
     if (typeof ResizeObserver !== 'undefined') {
       ro = new ResizeObserver(() => {
-        try { map.invalidateSize({ animate: false }); } catch {}
+        try { map.invalidateSize({ animate: false }); } catch { }
       });
       ro.observe(containerRef.current);
     }
@@ -218,7 +218,7 @@ function EcoLeafletMap({
             ROAD_GEOM_CACHE[key] = data.points;
             return { key, points: data.points };
           }
-        } catch {}
+        } catch { }
         return null;
       })
     ).then((items) => {
@@ -349,7 +349,7 @@ function EcoLeafletMap({
     if (boundsPts.length > 1) {
       try {
         map.fitBounds(L.latLngBounds(boundsPts), { padding: [32, 32], maxZoom: 14 });
-      } catch {}
+      } catch { }
     }
     setTimeout(() => map.invalidateSize(), 120);
   }, [dataSignature, snappedGeoms]);
@@ -374,11 +374,10 @@ function EcoLeafletMap({
               key={k}
               type="button"
               onClick={() => setTheme(k)}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition border ${
-                theme === k
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition border ${theme === k
                   ? 'bg-brand-600 text-white border-brand-600 shadow-sm'
                   : 'bg-canvas text-slate-600 border-border-light hover:bg-sky-50 hover:text-brand-700'
-              }`}
+                }`}
             >
               {cfg.label}
             </button>
@@ -387,13 +386,12 @@ function EcoLeafletMap({
         <div className="flex flex-wrap items-center gap-1.5">
           {hasRoutes && (
             <span
-              className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
-                snappingRoads
+              className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${snappingRoads
                   ? 'text-amber-700 bg-amber-50 border-amber-200'
                   : allRoutesSnapped
                     ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
                     : 'text-slate-600 bg-slate-50 border-slate-200'
-              }`}
+                }`}
             >
               {snappingRoads ? '⏳ Đang khớp đường phố...' : allRoutesSnapped ? '🛣️ Bám sát đường bộ OSM' : '📍 Tuyến trực tiếp'}
             </span>

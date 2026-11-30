@@ -24,6 +24,7 @@ except ImportError:
 
 DEFAULT_DB_FILE = os.path.join(os.path.dirname(__file__), "ecologix.db")
 _ENV_LOADED = False
+_TIDB_RUNTIME_DISABLED = False
 _TIDB_INIT_LOCK = threading.Lock()
 _TIDB_READY_KEYS = set()
 _THREAD_LOCAL = threading.local()
@@ -94,7 +95,7 @@ def get_db_dialect() -> str:
     tidb_flag = (os.environ.get("TI_DB_ENABLED") or os.environ.get("TIDB_ENABLED") or "").strip().lower()
     if tidb_flag in ("false", "0", "no"):
         return "sqlite"
-    if os.environ.get("TIDB_HOST", "").strip() and os.environ.get("TIDB_USER", "").strip():
+    if os.environ.get("TIDB_HOST", "").strip():
         return "mysql"
     db_url = os.environ.get("DATABASE_URL", "").strip().lower()
     if db_url.startswith("mysql"):
@@ -103,6 +104,8 @@ def get_db_dialect() -> str:
 
 
 def is_tidb_enabled() -> bool:
+    if _TIDB_RUNTIME_DISABLED:
+        return False
     return get_db_dialect() == "mysql"
 
 
@@ -422,12 +425,13 @@ def _get_tidb_connection() -> _PyMySQLConnWrapper:
 
 def get_connection():
     """Tạo kết nối TiDB Cloud (nếu cấu hình) hoặc tự động fallback sang SQLite cục bộ."""
+    global _TIDB_RUNTIME_DISABLED
     if is_tidb_enabled():
         try:
             return _get_tidb_connection()
         except Exception as exc:
             print(f"⚠️ Không thể kết nối TiDB Cloud ({exc}), tự động chuyển sang SQLite cục bộ.")
-            os.environ["TI_DB_ENABLED"] = "false"
+            _TIDB_RUNTIME_DISABLED = True
     db_path = get_db_path()
     parent_dir = os.path.dirname(os.path.abspath(db_path))
     if parent_dir and not os.path.isdir(parent_dir):

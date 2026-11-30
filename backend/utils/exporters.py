@@ -54,10 +54,8 @@ def export_financial_esg_excel_bytes(report_data: Dict[str, Any]) -> bytes:
     wb = openpyxl.Workbook()
 
     header_fill = PatternFill(start_color="064E43", end_color="064E43", fill_type="solid")
-    accent_fill = PatternFill(start_color="E8F7EF", end_color="E8F7EF", fill_type="solid")
     header_font = Font(name="Calibri", size=11, bold=True, color="FFFFFF")
     title_font = Font(name="Calibri", size=15, bold=True, color="064E43")
-    bold_font = Font(name="Calibri", size=11, bold=True)
     thin_border = Border(
         left=Side(style="thin", color="CBD5E1"),
         right=Side(style="thin", color="CBD5E1"),
