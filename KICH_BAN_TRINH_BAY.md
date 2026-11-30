@@ -42,19 +42,23 @@
 
 ## 🔹 BƯỚC 2 — KIỂM TỒN KHO & TẠO ĐƠN HÀNG (`00:40 – 01:50`)
 
+> **📌 Bối cảnh:** Khách hàng Bách Hóa Tân Lập Dĩ An gọi điện đặt mua 10 thùng Mì Gói. Manager vào hệ thống: (1) kiểm tra kho có đủ hàng không, (2) tạo đơn hàng bán ra, (3) hệ thống tự trừ tồn kho và đưa đơn vào hàng đợi chờ giao xe.
+
 **Thao tác:**
 1. Vào **Quản lý Kho & SKU** → tab **Tồn kho hiện hữu**
-2. Chỉ vào **SKU-003 (Mì Gói)** tại Kho Thủ Đức: **280 thùng** *(kèm ảnh sản phẩm)*
+2. Chỉ vào **SKU-003 (Mì Gói)** tại **WH-HCM-01**: **qty = 280 thùng**, safety = 112, ROP = 179 *(còn đủ, không cần nhập thêm)*
 3. Lướt nhanh tab **✨ AI Đề xuất Nhập Hàng Mới**
 4. Sang **Đơn hàng** → **Tạo Đơn Hàng Mới** → điền:
    - Mã đơn: `ORD-DEMO-001`
-   - Khách hàng: `Bách Hóa Tân Lập Dĩ An`
+   - Khách hàng: `Bách Hóa Tân Lập Dĩ An` *(AI gợi ý sản phẩm khách hay đặt)*
+   - Kho xuất: `Kho Thủ Đức (WH-HCM-01)`
    - Sản phẩm: `SKU-003`, số lượng `10`
    - Giờ nhận: `08:00 – 11:30`
-5. Bấm **Lưu** → quay lại kho thấy SKU-003 tự giảm từ 280 → **270 thùng**
+5. Bấm **Lưu** → đơn trạng thái **PENDING**, tổng khối lượng = 10 × 2,8 kg = **28 kg**
+6. Quay lại kho → SKU-003 tại WH-HCM-01 tự giảm **450 → 440 thùng** ✅
 
 **Nói:**
-> *"Tại trang kho, SKU-003 còn 280 thùng. AI đồng thời gợi ý nhập thêm mặt hàng mới dựa trên lịch sử tiêu thụ. Khi tạo đơn hàng mới cho khách Bách Hóa Tân Lập, AI ngay lập tức gợi ý các sản phẩm khách hay đặt. Sau khi lưu, tồn kho tự động trừ còn 270 thùng — không cần nhập tay, không sai sót."*
+> *"Khách hàng Bách Hóa Tân Lập vừa đặt mua 10 thùng Mì Gói. Trước khi tạo đơn, Manager kiểm tra kho — SKU-003 ở Kho Thủ Đức đang có **450 thùng**, trên ngưỡng an toàn 180, nên đủ hàng để giao. Khi chọn khách, AI gợi ý ngay sản phẩm mà khách này từng đặt trước đó. Sau khi lưu, **hai việc tự động xảy ra**: đơn vào hàng đợi PENDING chờ được xếp lên xe, và tồn kho trừ ngay còn **440 thùng** — không cần nhập tay, không sai sót."*
 
 ---
 

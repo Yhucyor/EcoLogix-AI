@@ -114,6 +114,16 @@
 | **Doanh thu ròng tăng thêm của nhà xe** | `0 đ` *(chạy rỗng)* | **`+701.603 đ`** *(đã trừ dầu đi vòng 4,96 km)* | **Tránh phát thải thêm 7,49 kg $\text{CO}_2$** |
 | **Sai số dự báo LightGBM (MAPE)** | *Dự đoán thủ công* | **`3,1%` (SKU-003, 30 ngày)** | **Độ chính xác ~96,7% (Dự báo 2.828 thùng/30 ngày)** |
 
+#### 📊 Bảng 1B: Kiểm chứng Quy mô Thực tế Đa xe (15 Đơn hàng · Chia tải 3 xe) & Quy mô 100 Điểm giao
+
+> **💡 Trả lời câu hỏi thực tế của Ban Giám Khảo:** *"4 đơn chỉ là ca vi mô để kiểm chứng từng khung giờ dừng trên 1 xe lẻ. Trong thực tế vận hành, khi doanh nghiệp có **15 đơn hàng chờ giao cùng lúc (3.077,6 kg — vượt tải 1 xe 1.500 kg)** hoặc **100 điểm giao toàn vùng TP.HCM – Bình Dương – Đồng Nai (13.465 kg)**, thuật toán **Chia tải Đa xe (Clarke-Wright Multi-Vehicle CVRPTW + Simulated Annealing)** và **K-Means Spatial Clustering** của EcoLogix AI phát huy hiệu quả vượt trội:"*
+
+| Quy mô kiểm chứng | Phương án cơ sở (FIFO) | Đề xuất của EcoLogix AI | Mức cải thiện thực tế |
+| :--- | :---: | :---: | :---: |
+| **Ca 15 Đơn hàng (`3.077,6 kg` · Chia tải 3 xe: 2 Xe Điện EV + 1 Xe Diesel)** | `314,8 km` · `2.278.826 đ` · `116,80 kg CO₂` *(Quá tải 1 xe, trễ 5 điểm)* | **`223,4 km` · `1.184.561 đ` · `22,07 kg CO₂`** *(0 quá tải, 0 trễ giờ)* | **Giảm 29,0% cự ly (-91,4 km) · Tiết kiệm 48,0% chi phí (1.094.265 đ) · Giảm 81,1% $\text{CO}_2$ (-94,73 kg)** |
+| **Chi tiết phân bổ 3 xe của Ca 15 Đơn** | *Dồn 1 tuyến thủ công* | • **Xe Điện EV 1.2T (`50E-128.90`):** 3 đơn nội đô (`632,7 kg`, `29,0 km`, `0 kg CO₂`)<br>• **Xe Điện VinFast-JAC EV (`50E-288.99`):** 5 đơn (`1.179,2 kg`, `127,1 km`, `0 kg CO₂`)<br>• **Xe Tải Diesel 1.5T (`51C-892.45`):** 7 đơn (`1.265,7 kg`, `67,3 km`, `22,07 kg CO₂`) | **Tự động ưu tiên Xe Điện EV vào vùng cấm tải nội đô & cân bằng tải trọng < 90% sức chở** |
+| **Ca Stress-Test 100 Điểm giao (`13.465 kg` · TP.HCM – Bình Dương – Đồng Nai)** | `472,0 km` · `5.641.915 đ` · `145,46 kg CO₂` | **`311,4 km` · `1.990.991 đ` · `83,46 kg CO₂`** | **Giảm 34,0% cự ly (-160,6 km) · Tiết kiệm 3.650.924 đ · Giảm 62,0 kg $\text{CO}_2$ (23,1 Lít dầu)** |
+
 ---
 
 #### 🔬 Bảng 2: Bóc tách Cơ sở Tính toán Thực tế (Dùng để giải trình sâu khi BGK hỏi chi tiết)
@@ -183,42 +193,45 @@
 
 ---
 
-#### 🔹 Bước 2: Kiểm tra tồn kho, Xem AI Đề xuất & Tạo đơn hàng mới tự động trừ kho (`04:35 – 05:10` | 35 giây)
+#### 🔹 Bước 2: Kiểm tra tồn kho, Duyệt AI Đề xuất Nhập Hàng Mới & Tạo đơn hàng tự động trừ kho (`04:35 – 05:10` | 35 giây)
 - **🖱️ Thao tác quay màn hình:**
-  1. Bấm menu **Quản lý Kho & SKU**, ở tab `📦 Tồn kho hiện hữu`, chỉ chuột vào dòng **`SKU-003`** tại **`Kho Tổng EcoLogix Thủ Đức Hub`** đang hiển thị **`280 Thùng`** (kèm ảnh minh họa sản phẩm). Lướt nhanh 2 giây qua tab `✨ AI Đề xuất Nhập Hàng Mới` để thấy các thẻ sản phẩm mới có ảnh trực quan.
+  1. Bấm menu **Quản lý Kho & SKU**:
+     - Ở tab `📦 Tồn kho hiện hữu`, chỉ chuột vào dòng **`SKU-003`** tại **`Kho Tổng EcoLogix Thủ Đức Hub`** đang hiển thị **`280 Thùng`** (kèm ảnh sản phẩm và các nhãn `⚠️ Cần nhập` / `An toàn`).
+     - Bấm sang tab **`✨ AI Đề xuất Nhập Hàng Mới`**: Chỉ vào 6 thẻ mặt hàng mới có **ảnh chụp sản phẩm thực tế**, điểm **`AI Match (89% – 94%)`**, phân tích từ dữ liệu đơn cũ và bấm thử nút **`📥 Duyệt Nhập Kho`** cho 1 mặt hàng mới (hoặc giới thiệu tính năng).
+     - Lướt nhanh qua tab **`🏭 Kho bãi`** (có bản đồ định vị kho tự động theo địa chỉ) và **`🔄 Nhập / Xuất / Kiểm kê / Điều chuyển`**.
   2. Chuyển sang menu **Đơn hàng & Giao nhận**, ở khung bên phải **`➕ Tạo Đơn Hàng Mới (Trừ Kho)`**:
      - Mã đơn: nhập **`ORD-DEMO-001`**
-     - Khách hàng: chọn **`Bách Hóa Tân Lập Dĩ An`** (ngay dưới sẽ tự động hiện thẻ **✨ AI Đề xuất Hàng hóa từ Lịch sử Đơn cũ** có ảnh sản phẩm).
+     - Khách hàng: chọn **`Bách Hóa Tân Lập Dĩ An`** (ngay bên dưới tự động bật ra khung **✨ AI Đề xuất Hàng hóa từ Lịch sử Đơn cũ** và **📦 Sản phẩm thường đặt kèm - Market Basket** kèm ảnh sản phẩm & nút `✓ Áp dụng vào đơn`).
      - Kho xuất: chọn **`Kho Tổng EcoLogix Thủ Đức Hub`**
      - Sản phẩm: chọn **`SKU-003 - Mì Gói Hảo Vị Tôm Chua Cay (Thùng 30)`**, Số lượng: **`10`**
      - Giờ nhận: **`08:00`** đến **`11:30`**, Phí ship: **`180000`**
   3. Bấm **`Lưu Đơn Hàng`**. Tìm `ORD-DEMO-001` trong bảng để thấy trạng thái **`PENDING`**, bấm **`Xem`** để thấy khối lượng **`28 kg`**.
   4. Quay lại **Quản lý Kho & SKU $\rightarrow$ Tồn kho hiện hữu**, chỉ vào dòng `SKU-003` tại Kho Thủ Đức đã tự động giảm từ `280` xuống **`270 Thùng`**.
 - **🎙️ Lời thoại:**
-  > *"Tại trang **Quản lý Kho**, mã hàng **SKU-003** ở Kho Tổng Thủ Đức đang có **280 thùng**, đồng thời hệ thống cũng có tab AI gợi ý nhập mặt hàng mới dựa trên dữ liệu lịch sử kèm hình ảnh sản phẩm. Khi có đơn đặt hàng mới, người quản lý sang mục **Đơn hàng**, tạo mã đơn **ORD-DEMO-001** gồm **10 thùng SKU-003** giao cho **Bách Hóa Tân Lập Dĩ An** trong khung giờ **8 giờ đến 11 giờ 30**. Ngay khi chọn khách hàng, AI cũng gợi ý các mặt hàng khách thường mua lặp lại. Sau khi bấm lưu, đơn hàng ở trạng thái chờ xử lý (**PENDING**) với tổng tải **28 kg**, và tồn kho tại Kho Thủ Đức lập tức tự động trừ còn **270 thùng**, loại bỏ hoàn toàn sai sót nhập liệu thủ công."*
+  > *"Tại trang **Quản lý Kho**, mã hàng **SKU-003** ở Kho Tổng Thủ Đức đang có **280 thùng**. Điểm nổi bật ở đây là tab **AI Đề xuất Nhập Hàng Mới**: hệ thống quét hàng trăm đơn hàng lịch sử để gợi ý nhập các loại hàng hóa mới có tỷ lệ mua kèm cao kèm hình ảnh trực quan và nút duyệt nhập kho một chạm. Khi nhận đơn hàng mới, người quản lý sang mục **Đơn hàng**, chọn khách hàng **Bách Hóa Tân Lập Dĩ An** — hệ thống lập tức gợi ý các sản phẩm khách sắp đến kỳ đặt lại và sản phẩm thường mua kèm. Người quản lý tạo đơn **ORD-DEMO-001** gồm **10 thùng SKU-003**, nhận từ **8 giờ đến 11 giờ 30**. Ngay khi lưu, đơn ở trạng thái **PENDING** với tải trọng **28 kg**, và tồn kho tại Kho Thủ Đức tự động trừ còn **270 thùng**."*
 
 ---
 
-#### 🔹 Bước 3: Dự báo nhu cầu LightGBM & Tương tác đa lượt với Trợ lý Multi-Agent AI (`05:10 – 05:45` | 35 giây)
+#### 🔹 Bước 3: Dự báo nhu cầu LightGBM (Nhập CSV & Duyệt PO) + Trợ lý Multi-Agent AI (Voice AI & Lịch sử Chat kiểu Gemini) (`05:10 – 05:45` | 35 giây)
 - **🖱️ Thao tác quay màn hình:**
-  1. Vào **Điều hành Đội xe $\rightarrow$ Dự báo nhu cầu AI**, chọn **`SKU-003`** và kỳ **`30 ngày`**. Chỉ vào biểu đồ dự báo **LightGBM**, rồi bấm tab **`Phân tích chi tiết`** chỉ vào **Safety Stock**, **Reorder Point (ROP)** và **MAPE = 3,1%**.
+  1. Vào **Điều hành Đội xe $\rightarrow$ Dự báo nhu cầu AI**, chọn **`SKU-003`** và kỳ **`30 ngày`**. Chỉ vào biểu đồ dự báo **LightGBM**, nút **`📥 Nhập CSV lịch sử bán hàng`** và nút **`Phê duyệt lệnh nhập PO`**, rồi bấm tab **`Phân tích chi tiết`** chỉ vào **Safety Stock (34 thùng)**, **Reorder Point (317 thùng)** và **MAPE = 3,1%**, cùng tab **`Dự báo theo khu vực`**.
   2. Chuyển sang menu **Trợ lý Multi-Agent AI**:
-     - Gõ (hoặc bấm nút Micro 🎙️ nói): **`Kiểm tra tồn kho SKU-003 tại Kho Thủ Đức`** $\rightarrow$ hệ thống trả lời ngay.
-     - Hỏi tiếp câu thứ 2 (kiểm chứng khả năng nhớ ngữ cảnh `confirmed_slots` của LangGraph): **`Dự báo 14 ngày cho SKU đó`**.
-     - Bấm mở thanh **`Chuỗi điều phối đồ thị LangGraph (Agent Trace)`** ngay dưới câu trả lời để thấy các bước `Supervisor` $\rightarrow$ `Slot Resolution` $\rightarrow$ `Demand Agent`.
+     - Chỉ vào cột bên trái **`Lịch sử cuộc trò chuyện`** (giống giao diện Gemini Web: có thể tạo cuộc hội thoại mới, đổi tên hoặc xóa lịch sử chat).
+     - Bấm nút **Micro 🎙️ (Voice AI tiếng Việt)** hoặc gõ: **`Kiểm tra tồn kho SKU-003 tại Kho Thủ Đức`** $\rightarrow$ hệ thống tự nhận diện giọng nói và gửi thẳng vào khung chat, trả lời số liệu thực tế.
+     - Hỏi tiếp câu thứ 2: **`Dự báo 14 ngày cho SKU đó`** (kiểm chứng khả năng nhớ ngữ cảnh `confirmed_slots` qua các lượt).
+     - Bấm mở thanh **`Chuỗi điều phối đồ thị LangGraph (Agent Trace)`** dưới câu trả lời và chỉ vào thẻ **`Đề xuất hành động (Action Proposal)`** có nút **`Duyệt & Áp dụng`** / **`Từ chối`**.
 - **🎙️ Lời thoại:**
-  > *"Bước tiếp theo là dự báo nhu cầu cho tuần mới. Với mã **SKU-003** trong kỳ 30 ngày, mô hình **LightGBM** tính toán rõ ngưỡng tồn an toàn, điểm đặt hàng lại và đạt sai số **MAPE chỉ 3,1%**. Người quản lý cũng có thể sang **Trợ lý Multi-Agent AI** hỏi trực tiếp bằng giọng nói hoặc văn bản tiếng Việt: đầu tiên hỏi tồn kho SKU-003 tại Kho Thủ Đức, sau đó hỏi tiếp **'Dự báo 14 ngày cho SKU đó'** mà không cần nhắc lại tên mã hàng. Đồ thị **LangGraph** lưu giữ ngữ cảnh xuyên suốt cuộc hội thoại và hiển thị minh bạch từng bước suy luận của các Agent."*
+  > *"Bước tiếp theo là dự báo nhu cầu cho tuần mới. Với mã **SKU-003** trong kỳ 30 ngày, mô hình **LightGBM** cho phép tải thêm file CSV lịch sử bán hàng, tự động tính mức tồn an toàn, điểm đặt hàng lại với sai số **MAPE chỉ 3,1%** và đề xuất duyệt lệnh PO một chạm. Sang **Trợ lý Multi-Agent AI**, giao diện hỗ trợ lưu nhiều cuộc hội thoại độc lập như Gemini và tích hợp **nhận diện giọng nói tiếng Việt**. Khi người quản lý hỏi tồn kho SKU-003 rồi hỏi tiếp **'Dự báo 14 ngày cho SKU đó'**, đồ thị **LangGraph** tự động ghi nhớ ngữ cảnh, hiển thị rõ chuỗi suy luận của 6 Agent và tạo thẻ đề xuất hành động để người quản lý bấm **Duyệt & Áp dụng**."*
 
 ---
 
-#### 🔹 Bước 4: Chạy tối ưu lộ trình Green VRP cho 4 đơn hàng (`05:45 – 06:10` | 25 giây)
+#### 🔹 Bước 4: Chạy tối ưu lộ trình Green VRP (1 xe, Đa xe 15 đơn & Quy mô 100 điểm) (`05:45 – 06:10` | 25 giây)
 - **🖱️ Thao tác quay màn hình:**
   1. Vào **Điều hành Đội xe $\rightarrow$ Tối ưu lộ trình VRP**, tab **`Điều phối đơn hàng thực tế`**.
-  2. Tích chọn đúng 4 đơn: **`ORD-DEMO-001`**, **`ORD-2026-017`**, **`ORD-2026-013`**, và **`ORD-2026-024`**.
-  3. Chọn phương tiện: **`Xe Tải Eco 1.5T #01 (51C-892.45, Diesel)`**, Thuật toán: **`Auto Ensemble (Best-of-3 Green VRPTW)`**, bật **`Né giờ cấm tải`**, tắt *Tự động chia tải đa xe*.
-  4. Chỉ chuột vào thông số: **4 đơn đã chọn**, tổng tải **`670,5 kg / 1.500 kg`**, rồi bấm **`Chạy thử AI`** và lia chuột theo đường tuyến đã vẽ trên bản đồ.
+  2. Tích chọn 4 đơn kiểm chứng: **`ORD-DEMO-001`**, **`ORD-2026-017`**, **`ORD-2026-013`**, và **`ORD-2026-024`** (tổng tải **`670,5 kg / 1.500 kg`**) trên xe **`Xe Tải Eco 1.5T #01 (51C-892.45, Diesel)`**, Thuật toán **`Auto Ensemble`**, bật **`Né giờ cấm tải`**, bấm **`Chạy thử AI`** để xem tuyến đường bám phố thực tế trên bản đồ 7 lớp nền.
+  3. *(Mở rộng thực tế 5 giây)*: Có thể tích thêm 15 đơn và bật **`Tự động chia tải đa xe (Clarke-Wright CVRP)`** hoặc bấm qua tab **`🌐 Thực nghiệm 100 điểm TP.HCM - Đồng Nai`** để BGK thấy hệ thống tự động tách tuyến ra 3 xe (ưu tiên Xe Điện EV đi nội đô và Xe Diesel đi ngoại thành).
 - **🎙️ Lời thoại:**
-  > *"Đến bước điều phối vận tải, người quản lý tích chọn bốn đơn hàng cần giao bao gồm đơn **ORD-DEMO-001** vừa tạo, với tổng khối lượng **670,5 kg** trên xe tải Diesel **51C-892.45** tải trọng **1.500 kg**. Hệ thống kích hoạt bộ giải **Auto Ensemble**, tự động chạy đối chiếu ba thuật toán định tuyến có xét ràng buộc né khung giờ cấm tải nội đô để vẽ ra lộ trình tối ưu trên bản đồ."*
+  > *"Đến bước điều phối vận tải, người quản lý tích chọn các đơn hàng cần giao bao gồm đơn **ORD-DEMO-001** vừa tạo, tổng tải **670,5 kg** trên xe Diesel **51C-892.45**. Bộ giải **Auto Ensemble** tự động so sánh ba thuật toán định tuyến, né khung giờ cấm tải và vẽ lộ trình bám sát đường bộ thực tế. Khi số lượng đơn tăng lên 15 đơn vượt tải một xe hoặc ở tab thực nghiệm **100 điểm giao**, chế độ **Chia tải đa xe** sẽ tự động tách tuyến cho đội xe điện EV giao nội đô và xe tải lớn giao liên tỉnh."*
 
 ---
 
