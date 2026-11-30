@@ -270,7 +270,7 @@ function RoutingView({ user, showToast, onRefreshHeader }) {
       </div>
 
       {(subTab === 'orders' || subTab === '100points') && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <div className="lg:col-span-4 eco-card-glow bg-white p-5 sm:p-6 rounded-3xl border border-sky-100 shadow-sm space-y-3.5 text-xs">
             {subTab === 'orders' ? (
               <>
@@ -406,7 +406,7 @@ function RoutingView({ user, showToast, onRefreshHeader }) {
               </>
             )}
           </div>
-          <div id="routing-vrp-map" className="lg:col-span-8 eco-card-glow bg-white p-4 sm:p-6 rounded-3xl border border-sky-100 shadow-sm space-y-3 scroll-mt-32 flex flex-col">
+          <div id="routing-vrp-map" className="lg:col-span-8 eco-card-glow bg-white p-4 sm:p-6 rounded-3xl border border-sky-100 shadow-sm space-y-3 scroll-mt-32 lg:sticky lg:top-4">
             <div className="flex flex-wrap justify-between items-center gap-2">
               <span className="text-xs font-bold text-text-sub">
                 {subTab === '100points'
@@ -426,12 +426,12 @@ function RoutingView({ user, showToast, onRefreshHeader }) {
                 {overlayActive && <span className="font-normal text-slate-600">Tím · Tuyến nối điểm lấy và giao hàng ghép</span>}
               </label>
             )}
-            <div className={`flex-1 min-h-0${overlayActive ? ' [&>div>div:first-child>div:last-child]:hidden' : ''}`}>
+            <div className={overlayActive ? '[&>div>div:first-child>div:last-child]:hidden' : ''}>
               <EcoLeafletMap
                 depot={activeMapProps.depot}
                 routes={routingMapRoutes}
                 showRestrictedZone={enforceTw}
-                heightClass="h-[560px]"
+                heightClass="h-[600px]"
                 defaultTheme="osm"
                 openDepotPopup={true}
               />
