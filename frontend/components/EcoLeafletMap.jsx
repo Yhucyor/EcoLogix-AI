@@ -427,7 +427,7 @@ function EcoLeafletMap({
         <div
           ref={containerRef}
           className={`${heightClass} ${themeExtraClass} w-full max-w-full overflow-hidden relative z-0`}
-          style={{ height: resolvedHeight || '300px', maxHeight: resolvedHeight || '300px', minHeight: '220px', width: '100%', maxWidth: '100%', position: 'relative', overflow: 'hidden', display: 'block' }}
+          style={{ height: resolvedHeight || '300px', minHeight: '280px', width: '100%', maxWidth: '100%', position: 'relative', overflow: 'hidden', display: 'block' }}
         ></div>
       </div>
     </div>
