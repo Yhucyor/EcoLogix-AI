@@ -968,36 +968,6 @@ docs/
     └── ...
 ```
 
----
-
-### **Workflow Chụp Ảnh**
-
-**Bước 1: Chuẩn Bị Dữ Liệu**
-```bash
-# Chạy seed script để tạo dữ liệu demo đầy đủ
-python backend/database/seed.py
-```
-
-**Bước 2: Khởi Động Ứng Dụng**
-```bash
-# Terminal 1: Backend
-python run.py
-
-# Terminal 2: Frontend
-cd frontend && npm run dev
-```
-
-**Bước 3: Đăng Nhập & Chụp Ảnh**
-- Đăng nhập bằng tài khoản `admin` / `admin123`
-- Truy cập từng trang theo checklist
-- Sử dụng công cụ chụp màn hình (Windows: Win+Shift+S, macOS: Cmd+Shift+4)
-- Lưu ảnh vào `docs/images/`
-
-**Bước 4: Chèn Ảnh Vào README**
-```markdown
-![Mô tả ảnh](./docs/images/ten-file.png)
-*Chú thích hình ảnh*
-```
 
 ---
 
